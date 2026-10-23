@@ -48,6 +48,8 @@ Recrie/reinicie o serviço Auth para aplicar as variáveis. No template oficial 
 
 A instância exige confirmação por email. Configure o SMTP no mesmo recurso: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_ADMIN_EMAIL` e `SMTP_SENDER_NAME`. Os dados do SMTP ficam no Coolify. Confirme que o remetente está autorizado no fornecedor do email.
 
+Nesta instalação, o Resend foi validado com `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=2587`, `SMTP_USER=resend`, remetente `noreply@emails.phire.fyi` e nome `Orbi`. A password SMTP é a chave de envio do Resend, guardada apenas no Coolify. A porta 587 terminou por timeout no teste do servidor; a porta alternativa 2587 autenticou com STARTTLS e validação do certificado. A autenticação SMTP não prova, por si só, que o domínio do remetente está autorizado nem que o email chega à caixa de entrada.
+
 As rotas da app suportam confirmação PKCE no mesmo navegador e confirmação por token hash. Para esta app, os templates de email com token hash podem usar:
 
 Confirmação de conta:
@@ -84,7 +86,7 @@ A migração SQL já foi aplicada pelo proprietário e as três tabelas recusam 
 - DNS do domínio confirmado pelo Coolify; homepage e dashboard acessíveis por HTTPS.
 - As três variáveis da aplicação foram guardadas para build e runtime, sem adicionar a chave à repo.
 - `GOTRUE_SITE_URL` e `ADDITIONAL_REDIRECT_URLS` foram guardadas no recurso Supabase; foi confirmado o reinício da versão existente, preservando as versões das imagens. Depois de recuperar a ligação ao navegador, os valores efetivos foram verificados no terminal do contentor Auth: domínio `https://orbi.phire.fyi` e os três redirects indicados acima.
-- O SMTP ainda não está configurado no contentor Auth: `GOTRUE_SMTP_HOST`, `GOTRUE_SMTP_USER`, `GOTRUE_SMTP_PASS`, `GOTRUE_SMTP_ADMIN_EMAIL` e `GOTRUE_SMTP_SENDER_NAME` estão vazios; apenas a porta tem valor. A verificação devolveu só presença/ausência, sem imprimir credenciais. É necessário configurar um servidor/remetente SMTP antes de testar confirmação e recuperação por email.
+- O proprietário introduziu a configuração SMTP no Coolify. O remetente que ainda estava vazio foi preenchido com `noreply@emails.phire.fyi`. Os seis campos foram confirmados como presentes no ambiente Auth, sem imprimir credenciais. A ligação ao Resend autenticou com TLS validado na porta 2587. A entrega real de mensagens e os fluxos de confirmação e recuperação ainda precisam de teste com um destinatário autorizado.
 - Criação e conclusão de uma tarefa local verificadas no navegador; a tarefa e o estado concluído persistiram após refresh.
 - Foi necessário proteger uma referência a um ficheiro de completions OpenClaw inexistente no shell do servidor: o erro de arranque contaminava o Dockerfile lido pelo Coolify. O original foi preservado em `/root/.bashrc.orbi-backup-20261023`; só essa referência recebeu uma condição de existência/leitura. A sintaxe e o arranque do shell foram verificados antes de repetir o deployment.
 - O healthcheck HTTP do Coolify exigia `curl` ou `wget`, ausentes na imagem inicial. Foi incluído `curl` na imagem de runtime. O deployment seguinte terminou com sucesso; não foi desativada a verificação de saúde.
