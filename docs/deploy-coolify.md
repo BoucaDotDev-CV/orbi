@@ -1,6 +1,6 @@
 # Publicar a Orbi no Coolify
 
-Domínio escolhido: `https://orbi.phire.fyi`. Esta é a configuração prevista; este documento não confirma um deploy concluído.
+Domínio publicado e verificado em 2026-10-23: `https://orbi.phire.fyi`. O Coolify confirmou o deployment do commit `8110b6efdd96ed0eea51b62e31e7b9c728d75291`; a homepage e o modo local abriram por HTTPS. Os fluxos autenticados e a entrega de emails continuam por validar.
 
 ## 1. DNS e aplicação
 
@@ -76,7 +76,17 @@ Guarde a configuração e faça Deploy. Depois de o container estar saudável:
 4. Teste logout, login e recuperação de palavra-passe.
 5. Teste com duas contas e confirme que cada uma vê apenas as suas tarefas e projetos.
 
-A migração SQL já foi aplicada pelo proprietário e as três tabelas recusam consultas anónimas, como previsto. A verificação de sessões, escrita autenticada, SMTP e deploy ainda depende desta etapa. Não volte a executar a migração inicial numa base onde já foi instalada.
+A migração SQL já foi aplicada pelo proprietário e as três tabelas recusam consultas anónimas, como previsto. O deployment foi verificado; as sessões reais, escrita autenticada e SMTP ainda dependem dos testes acima. Não volte a executar a migração inicial numa base onde já foi instalada.
+
+## Estado da publicação em 2026-10-23
+
+- Aplicação `Orbi`, repo `FunkyWhiteCat/orbi`, branch `main`, Dockerfile e porta 3000, no projeto `My GitHub Projects` / `production`.
+- DNS do domínio confirmado pelo Coolify; homepage e dashboard acessíveis por HTTPS.
+- As três variáveis da aplicação foram guardadas para build e runtime, sem adicionar a chave à repo.
+- `GOTRUE_SITE_URL` e `ADDITIONAL_REDIRECT_URLS` foram guardadas no recurso Supabase; foi confirmado o reinício da versão existente, preservando as versões das imagens. O painel registou a gravação dos ficheiros de configuração. A inspeção posterior do ambiente efetivo no contentor e do SMTP ficou pendente quando a observação segura do navegador deixou de estar disponível.
+- Criação e conclusão de uma tarefa local verificadas no navegador; a tarefa e o estado concluído persistiram após refresh.
+- Foi necessário proteger uma referência a um ficheiro de completions OpenClaw inexistente no shell do servidor: o erro de arranque contaminava o Dockerfile lido pelo Coolify. O original foi preservado em `/root/.bashrc.orbi-backup-20261023`; só essa referência recebeu uma condição de existência/leitura. A sintaxe e o arranque do shell foram verificados antes de repetir o deployment.
+- O healthcheck HTTP do Coolify exigia `curl` ou `wget`, ausentes na imagem inicial. Foi incluído `curl` na imagem de runtime. O deployment seguinte terminou com sucesso; não foi desativada a verificação de saúde.
 
 ## Fontes verificadas em 2026-10-23
 
