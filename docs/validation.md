@@ -55,4 +55,24 @@ Não foram usadas chaves administrativas, nem foram incluídos no Git emails das
 
 ## Validação interativa ainda pendente
 
-Completar os fluxos autenticados no navegador publicado, sincronização entre dispositivos, revisão mobile das páginas e menus, ciclo de foco/teclado, restantes vistas e comportamento da interface com falhas de rede. O navegador remoto deixou de responder durante a verificação; estas parcelas não são consideradas aprovadas. Não há aprovação Lighthouse ou auditoria WCAG completa.
+Completar os fluxos autenticados no navegador publicado, sincronização entre dispositivos, revisão mobile das páginas e menus, ciclo de foco/teclado, restantes vistas e comportamento da interface com falhas de rede. O navegador CUA deixou de responder durante a verificação. O TinyFish permitiu depois uma passagem desktop pelo site publicado, mas não disponibilizou os controlos necessários para concluir as parcelas restantes, conforme a secção seguinte; não são consideradas aprovadas. Não há aprovação Lighthouse ou auditoria WCAG completa.
+
+## Passagem publicada com TinyFish — 24 de outubro de 2026
+
+Depois da ligação autorizada pelo proprietário, a [execução desktop](https://agent.tinyfish.ai/runs/6b5a4447-4e88-46b2-b162-34f19a221a8e) terminou sem erro (35 passos, 131 segundos). O relógio do navegador estava em 23/10 UTC; a data desta secção é Europe/Lisbon. O relatório do agente indicou criação de um projeto de QA, criação de tarefa com notas/prioridade/checklist/recorrência diária, edição do título, conclusão com exatamente uma ocorrência seguinte, consulta do calendário e do Kanban, e abertura da homepage e dos planos. Os dados tinham prefixo `QA-TF-20261024` e pertenciam apenas ao modo visitante dessa sessão; não foram usadas contas reais.
+
+O relatório não confirmou explicitamente a persistência depois de reload nesta passagem. A vista de progresso foi aberta, sem uma nova verificação quantitativa. No checkout foram reconhecidos links; não se considera uma inspeção visual completa da página de pagamento. O agente referiu capturas internas, mas a API não devolveu URLs de imagens exportáveis; a evidência disponível é o registo da execução, e não imagens inspecionadas separadamente.
+
+| Parcela | Resultado desta passagem |
+| --- | --- |
+| Fluxo de tarefas/projeto no modo visitante desktop | Reportado como aprovado pelo TinyFish |
+| Calendário e ocorrência seguinte | Reportados como coerentes |
+| Homepage e planos desktop | Abertos |
+| Teclado | Parcial; Shift+Tab, Escape e reposição/contenção de foco não ficaram comprovados |
+| Viewport mobile 390 × 844 | Não testado; controlo indisponível |
+| Falha de rede/offline no cliente | Não testada; emulação indisponível |
+| Fluxo sem JavaScript da issue #2 | Não testado; controlo indisponível |
+
+A [execução focada na recuperação sem JavaScript](https://agent.tinyfish.ai/runs/83b1782e-6bf6-4521-b3e8-b577173dedba) abriu `/recuperar` e terminou como `NOT TESTED`: não havia um controlo documentado para desativar JavaScript. Não submeteu o formulário, não enviou email e não alterou credenciais. A issue #2 mantém-se aberta. A ausência desses controlos não foi tratada como um resultado aprovado.
+
+O código funcional não mudou nesta passagem. Para completar estas parcelas é necessário um ambiente de navegador com controlo de viewport, teclado, rede e JavaScript.
