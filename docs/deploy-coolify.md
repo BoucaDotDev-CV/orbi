@@ -19,6 +19,8 @@ No Coolify, crie uma aplicação a partir da repo privada `FunkyWhiteCat/orbi`, 
 
 Não é necessário publicar a porta 3000 diretamente na Internet. O proxy do Coolify encaminha o domínio para o container. Configure HTTPS com certificado válido no Coolify; se usar o proxy do Cloudflare, use SSL/TLS Full (strict) com um certificado válido na origem.
 
+A imagem inclui `curl`, necessário para a verificação HTTP gerada pelo Coolify. O Dockerfile também define um healthcheck em Node.js para execução fora do Coolify. A verificação só é aprovada quando o endpoint responde com sucesso dentro do contentor.
+
 ## 2. Variáveis da aplicação Orbi
 
 Defina no **recurso da aplicação Orbi** e disponibilize no build e no runtime:

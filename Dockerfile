@@ -18,6 +18,9 @@ RUN npm run build
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
+# Coolify's HTTP healthcheck invokes curl inside the running container.
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 ENV APP_URL=https://orbi.phire.fyi
 COPY --from=builder --chown=node:node /app/public ./public
