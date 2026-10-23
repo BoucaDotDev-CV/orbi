@@ -1,0 +1,1145 @@
+"use client";
+import {
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Brand } from "./brand";
+import { Icon } from "./icon";
+import { Modal } from "./modal";
+import { TaskEditor } from "./task-editor";
+import { Calendar } from "./calendar";
+import {
+  backupSchema,
+  completeTask,
+  defaultCategories,
+  localDate,
+  priorityLabels,
+  sampleTasks,
+  statusLabels,
+  type Task,
+  type TaskInput,
+  type Project,
+  type Backup,
+} from "@/lib/tasks";
+import {
+  subscribe,
+  getSnapshot,
+  getServerSnapshot,
+  writeGuest,
+} from "@/lib/guest-store";
+import {
+  changeStatus,
+  createCategory,
+  createProject,
+  deleteTask,
+  importBackup,
+  saveTask,
+} from "@/app/app/actions";
+import { signOut } from "@/app/auth/actions";
+type Workspace = {
+  user: { id: string; email: string; name: string } | null;
+  tasks: Task[];
+  projects: Project[];
+  categories: string[];
+  error: string | null;
+};
+type View = "today" | "all" | "calendar" | "kanban" | "progress" | "settings";
+const viewLabels = {
+  today: "O meu dia",
+  all: "Todas as tarefas",
+  calendar: "Calendário",
+  kanban: "Quadro de tarefas",
+  progress: "O seu progresso",
+  settings: "O seu espaço",
+};
+export function Dashboard({
+  initial,
+  serverToday,
+}: {
+  initial: Workspace;
+  serverToday: string;
+}) {
+  const cloud = !!initial.user;
+  const router = useRouter();
+  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const today = useSyncExternalStore(
+    subscribe,
+    () => localDate(),
+    () => serverToday,
+  );
+  const parsed = useMemo(() => {
+    if (!raw) return null;
+    try {
+      return backupSchema.safeParse(JSON.parse(raw));
+    } catch {
+      return backupSchema.safeParse({});
+    }
+  }, [raw]);
+  const guest: Backup = parsed?.success
+    ? parsed.data
+    : { version: 1, tasks: sampleTasks(today), projects: [], categories: [] };
+  const workspace = cloud
+    ? {
+        version: 1 as const,
+        tasks: initial.tasks,
+        projects: initial.projects,
+        categories: initial.categories,
+      }
+    : guest;
+  const { tasks, projects } = workspace;
+  const categories = Array.from(
+    new Set([
+      ...defaultCategories,
+      ...workspace.categories,
+      ...tasks.map((t) => t.category),
+    ]),
+  );
+  const [view, setView] = useState<View>("today");
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [priority, setPriority] = useState("all");
+  const [sort, setSort] = useState("date");
+  const [date, setDate] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Task | null | undefined>(undefined);
+  const [deleting, setDeleting] = useState<Task | null>(null);
+  const [creating, setCreating] = useState<"project" | "category" | null>(null);
+  const [newName, setNewName] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [busy, startTransition] = useTransition();
+  const [navOpen, setNavOpen] = useState(false);
+  const [pendingImport, setPendingImport] = useState<Backup | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const counts = {
+    total: tasks.length,
+    done: tasks.filter((t) => t.status === "done").length,
+    doing: tasks.filter((t) => t.status === "doing").length,
+    overdue: tasks.filter(
+      (t) => t.status !== "done" && t.due_date && t.due_date < today,
+    ).length,
+  };
+  const dayTasks = tasks.filter((t) => t.due_date === today);
+  const dayDone = dayTasks.filter((t) => t.status === "done").length;
+  const filtered = tasks
+    .filter(
+      (t) =>
+        (!projectId || t.project_id === projectId) &&
+        (view !== "today" ||
+          t.due_date === today ||
+          (t.status !== "done" && !!t.due_date && t.due_date < today)) &&
+        (view !== "calendar" || !date || t.due_date === date) &&
+        (filter === "all" || t.status === filter) &&
+        (category === "all" || t.category === category) &&
+        (priority === "all" || t.priority === priority) &&
+        `${t.title} ${t.notes}`
+          .toLocaleLowerCase("pt")
+          .includes(search.toLocaleLowerCase("pt")),
+    )
+    .sort((a, b) =>
+      sort === "priority"
+        ? ["high", "medium", "low"].indexOf(a.priority) -
+          ["high", "medium", "low"].indexOf(b.priority)
+        : sort === "title"
+          ? a.title.localeCompare(b.title, "pt")
+          : (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") ||
+            b.created_at.localeCompare(a.created_at),
+    );
+  function notify(text: string) {
+    setNotice(text);
+    setError("");
+  }
+  function store(next: Backup) {
+    if (parsed && !parsed.success) {
+      setError(
+        "A cópia local está danificada. Exporte o armazenamento antes de o repor nas definições do navegador.",
+      );
+      return false;
+    }
+    try {
+      writeGuest(next);
+      return true;
+    } catch {
+      setError(
+        "Não foi possível guardar neste navegador. Verifique o espaço e as permissões de armazenamento.",
+      );
+      return false;
+    }
+  }
+  async function runCloud(
+    action: () => Promise<{ ok: boolean; error?: string }>,
+    text: string,
+  ) {
+    let success = false;
+    await new Promise<void>((resolve) =>
+      startTransition(async () => {
+        try {
+          const result = await action();
+          if (result.ok) {
+            success = true;
+            notify(text);
+            router.refresh();
+          } else setError(result.error ?? "Não foi possível guardar.");
+        } catch {
+          setError(
+            "A ligação foi interrompida. Os campos foram preservados; tente novamente.",
+          );
+        } finally {
+          resolve();
+        }
+      }),
+    );
+    return success;
+  }
+  async function save(input: TaskInput) {
+    if (cloud)
+      return runCloud(() => saveTask(input, editing?.id), "Tarefa guardada.");
+    const now = new Date().toISOString();
+    const task: Task = {
+      ...input,
+      id: editing?.id ?? crypto.randomUUID(),
+      created_at: editing?.created_at ?? now,
+      completed_at:
+        input.status === "done" ? (editing?.completed_at ?? now) : null,
+      recurrence_spawned: editing?.recurrence_spawned ?? false,
+    };
+    const next = editing
+      ? tasks.map((t) => (t.id === editing.id ? task : t))
+      : [task, ...tasks];
+    if (next.length > 500) {
+      setError(
+        "O protótipo permite até 500 tarefas. Exporte e remova as que já não precisa.",
+      );
+      return false;
+    }
+    if (store({ ...workspace, tasks: next })) {
+      notify("Tarefa guardada neste navegador.");
+      return true;
+    }
+    return false;
+  }
+  async function setStatus(task: Task, status: Task["status"]) {
+    if (cloud) {
+      await runCloud(() => changeStatus(task.id, status), "Estado atualizado.");
+      return;
+    }
+    const next =
+      status === "done"
+        ? completeTask(tasks, task.id)
+        : tasks.map((t) =>
+            t.id === task.id ? { ...t, status, completed_at: null } : t,
+          );
+    if (next.length > 500) {
+      setError("Exporte e remova tarefas antes de criar mais ocorrências.");
+      return;
+    }
+    if (store({ ...workspace, tasks: next }))
+      notify(
+        status === "done"
+          ? "Mais uma tarefa concluída. Bom trabalho."
+          : "Estado atualizado.",
+      );
+  }
+  function navigate(next: View, project: string | null = null) {
+    setView(next);
+    setProjectId(project);
+    setFilter("all");
+    setCategory("all");
+    setPriority("all");
+    setSearch("");
+    setDate(null);
+    setNavOpen(false);
+  }
+  function exportData() {
+    const blob = new Blob([JSON.stringify(workspace, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `orbi-${today}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    notify("Cópia de segurança exportada.");
+  }
+  async function readImport(event: React.ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0];
+    event.target.value = "";
+    if (!selected) return;
+    if (selected.size > 750000) {
+      setError("O ficheiro deve ter menos de 750 KB.");
+      return;
+    }
+    try {
+      const data = backupSchema.parse(JSON.parse(await selected.text()));
+      const ids = new Set(data.projects.map((p) => p.id));
+      if (data.tasks.some((t) => t.project_id && !ids.has(t.project_id)))
+        throw Error();
+      setPendingImport(data);
+    } catch {
+      setError(
+        "Escolha um ficheiro JSON de cópia de segurança válido da Orbi.",
+      );
+    }
+  }
+  async function importData(backup: Backup) {
+    if (cloud) {
+      if (await runCloud(() => importBackup(backup), "Cópia importada."))
+        setPendingImport(null);
+      return;
+    }
+    const ids = new Set(tasks.map((t) => t.id));
+    const projectIds = new Set(projects.map((p) => p.id));
+    const merged: Backup = {
+      version: 1,
+      tasks: [...tasks, ...backup.tasks.filter((t) => !ids.has(t.id))],
+      projects: [
+        ...projects,
+        ...backup.projects.filter((p) => !projectIds.has(p.id)),
+      ],
+      categories: Array.from(
+        new Set([...workspace.categories, ...backup.categories]),
+      ),
+    };
+    if (!backupSchema.safeParse(merged).success) {
+      setError(
+        "A importação ultrapassa o limite de 500 tarefas, 50 projetos ou 40 categorias.",
+      );
+      return;
+    }
+    if (store(merged)) {
+      notify("Cópia importada. Os dados existentes foram mantidos.");
+      setPendingImport(null);
+    }
+  }
+  const taskRow = (task: Task) => (
+    <article
+      key={task.id}
+      className={`task-row ${task.status === "done" ? "is-done" : ""}`}
+    >
+      <input
+        type="checkbox"
+        checked={task.status === "done"}
+        onChange={() =>
+          setStatus(task, task.status === "done" ? "todo" : "done")
+        }
+        disabled={busy}
+        aria-label={`${task.status === "done" ? "Reabrir" : "Concluir"} ${task.title}`}
+      />
+      <button className="task-title" onClick={() => setEditing(task)}>
+        <strong>{task.title}</strong>
+        <span>
+          {task.due_date ? (
+            <time
+              className={
+                task.status !== "done" && task.due_date < today
+                  ? "overdue-text"
+                  : ""
+              }
+            >
+              {task.due_date === today
+                ? "Hoje"
+                : new Date(`${task.due_date}T12:00:00`).toLocaleDateString(
+                    "pt-PT",
+                    { day: "numeric", month: "short" },
+                  )}
+            </time>
+          ) : (
+            "Sem prazo"
+          )}
+          {task.recurrence !== "none" && <Icon name="repeat" size={13} />}{" "}
+          {task.checklist.length > 0 && (
+            <span>
+              {task.checklist.filter((c) => c.done).length}/
+              {task.checklist.length} passos
+            </span>
+          )}
+        </span>
+      </button>
+      <span
+        className={`tag category-tag ${task.category === "Trabalho" ? "work" : task.category === "Estudos" ? "study" : "personal"}`}
+      >
+        {task.category}
+      </span>
+      <span className={`tag priority-tag ${task.priority}`}>
+        <i />
+        {priorityLabels[task.priority]}
+      </span>
+      <select
+        className="status-select"
+        value={task.status}
+        onChange={(e) => setStatus(task, e.target.value as Task["status"])}
+        disabled={busy}
+        aria-label={`Estado de ${task.title}`}
+      >
+        {Object.entries(statusLabels).map(([key, label]) => (
+          <option key={key} value={key}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <button
+        className="icon-button delete-task"
+        onClick={() => setDeleting(task)}
+        aria-label={`Eliminar ${task.title}`}
+      >
+        <Icon name="trash" size={17} />
+      </button>
+    </article>
+  );
+  return (
+    <div className="workspace">
+      <aside className={`sidebar ${navOpen ? "open" : ""}`}>
+        <div className="sidebar-brand">
+          <Brand />
+          <button
+            className="icon-button sidebar-close"
+            aria-label="Fechar menu"
+            onClick={() => setNavOpen(false)}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        <span className="workspace-label">O SEU ESPAÇO</span>
+        <nav aria-label="Área de trabalho">
+          {(
+            [
+              ["today", "sun"],
+              ["all", "list"],
+              ["calendar", "calendar"],
+              ["kanban", "grid"],
+              ["progress", "chart"],
+            ] as const
+          ).map(([key, icon]) => (
+            <button
+              key={key}
+              className={view === key && !projectId ? "active" : ""}
+              onClick={() => navigate(key)}
+            >
+              <Icon name={icon} />
+              {viewLabels[key]}
+              {key === "today" && (
+                <span className="nav-count">
+                  {dayTasks.filter((t) => t.status !== "done").length}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-section">
+          <span>PROJETOS</span>
+          <button
+            className="icon-button"
+            aria-label="Criar projeto"
+            onClick={() => {
+              setCreating("project");
+              setNewName("");
+            }}
+          >
+            <Icon name="plus" size={17} />
+          </button>
+        </div>
+        <nav aria-label="Projetos">
+          {projects.length ? (
+            projects.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => navigate("all", p.id)}
+                className={projectId === p.id ? "active" : ""}
+              >
+                <Icon name="folder" size={18} />
+                <span className="truncate">{p.name}</span>
+              </button>
+            ))
+          ) : (
+            <p className="sidebar-hint">
+              Um espaço para cada ideia.
+              <button
+                onClick={() => {
+                  setCreating("project");
+                  setNewName("");
+                }}
+              >
+                Crie o primeiro projeto +
+              </button>
+            </p>
+          )}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-promo">
+            <span className="eyebrow">UM PASSO DE CADA VEZ</span>
+            <h3>
+              Menos repetição.
+              <br />
+              Mais tempo para criar.
+            </h3>
+            <Link href="/planos">
+              Conhecer os planos <Icon name="arrow" size={15} />
+            </Link>
+          </div>
+          <button
+            className={
+              view === "settings" ? "settings-link active" : "settings-link"
+            }
+            onClick={() => navigate("settings")}
+          >
+            <span className="avatar">
+              {(initial.user?.name || initial.user?.email || "V")
+                .slice(0, 1)
+                .toUpperCase()}
+            </span>
+            <span>
+              {initial.user?.name || "O meu espaço"}
+              <small>
+                {cloud ? "Conta sincronizada" : "Visitante · neste navegador"}
+              </small>
+            </span>
+          </button>
+        </div>
+      </aside>
+      {navOpen && (
+        <button
+          className="sidebar-overlay"
+          aria-label="Fechar navegação"
+          onClick={() => setNavOpen(false)}
+        />
+      )}
+      <div className="workspace-content">
+        <header className="workspace-header">
+          <button
+            className="icon-button mobile-nav-toggle"
+            aria-label="Abrir navegação"
+            onClick={() => setNavOpen(true)}
+          >
+            <Icon name="menu" />
+          </button>
+          <div className="breadcrumb">
+            <span>O meu espaço</span>
+            <Icon name="chevron" size={13} />
+            <strong>
+              {projectId
+                ? projects.find((p) => p.id === projectId)?.name
+                : viewLabels[view]}
+            </strong>
+          </div>
+          <div className="sync-state">
+            <span className="status-dot" />
+            {cloud ? "Sincronização ativa" : "Guardado no navegador"}
+          </div>
+        </header>
+        <main id="conteudo" className="dashboard-main">
+          <div className="dashboard-heading">
+            <div>
+              <p className="eyebrow">
+                {new Date(`${today}T12:00:00`).toLocaleDateString("pt-PT", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </p>
+              <h1>
+                {projectId
+                  ? projects.find((p) => p.id === projectId)?.name
+                  : viewLabels[view]}
+                <span className="purple">.</span>
+              </h1>
+              <p>
+                {view === "today"
+                  ? "Um novo dia. Um passo de cada vez."
+                  : view === "settings"
+                    ? "As suas preferências e os seus dados, nas suas mãos."
+                    : "Dê espaço ao que merece a sua atenção."}
+              </p>
+            </div>
+            {view !== "settings" && (
+              <button className="btn" onClick={() => setEditing(null)}>
+                <Icon name="plus" size={18} />
+                Nova tarefa
+              </button>
+            )}
+          </div>
+          {(error || initial.error) && (
+            <div className="error-message" role="alert">
+              {error || initial.error}
+              <button
+                className="text-link"
+                onClick={() => {
+                  setError("");
+                  router.refresh();
+                }}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
+          {parsed && !parsed.success && !cloud && (
+            <div className="error-message">
+              A cópia local está danificada. Exporte os dados do navegador antes
+              de substituir o armazenamento.
+            </div>
+          )}
+          <div className="sr-only" role="status" aria-live="polite">
+            {notice}
+          </div>
+          {notice && (
+            <div className="toast">
+              <Icon name="check" size={16} />
+              {notice}
+              <button
+                aria-label="Fechar aviso"
+                className="icon-button"
+                onClick={() => setNotice("")}
+              >
+                <Icon name="close" size={15} />
+              </button>
+            </div>
+          )}
+          {view === "settings" ? (
+            <section className="settings-grid">
+              <article className="panel">
+                <Icon name="layers" size={28} />
+                <h2>{cloud ? "A sua conta" : "Comece ao seu ritmo."}</h2>
+                <p>
+                  {cloud
+                    ? initial.user?.email
+                    : "As suas tarefas ficam guardadas apenas neste navegador. Exporte uma cópia para as levar consigo."}
+                </p>
+                {cloud ? (
+                  <form action={signOut}>
+                    <button className="btn secondary">
+                      <Icon name="logout" size={17} />
+                      Terminar sessão
+                    </button>
+                  </form>
+                ) : (
+                  <Link href="/entrar" className="btn">
+                    Entrar ou criar conta <Icon name="arrow" size={16} />
+                  </Link>
+                )}
+              </article>
+              <article className="panel">
+                <h2>Cópias de segurança</h2>
+                <p>
+                  Exporte os seus dados ou junte uma cópia de outro dispositivo.
+                  A importação mantém as tarefas existentes.
+                </p>
+                <div className="button-row">
+                  <button className="btn secondary" onClick={exportData}>
+                    <Icon name="download" size={17} />
+                    Exportar JSON
+                  </button>
+                  <button
+                    className="btn secondary"
+                    onClick={() => file.current?.click()}
+                  >
+                    <Icon name="upload" size={17} />
+                    Importar JSON
+                  </button>
+                </div>
+                {cloud && raw && (
+                  <button
+                    className="text-link"
+                    onClick={() => {
+                      if (parsed?.success) setPendingImport(parsed.data);
+                      else setError("A cópia local não é válida.");
+                    }}
+                  >
+                    Importar tarefas deste navegador
+                  </button>
+                )}
+              </article>
+              <article className="panel">
+                <h2>Categorias personalizadas</h2>
+                <p>Organize as tarefas à sua maneira.</p>
+                <div className="category-chips">
+                  {categories.map((c) => (
+                    <span className="tag personal" key={c}>
+                      {c}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  className="btn secondary"
+                  onClick={() => {
+                    setCreating("category");
+                    setNewName("");
+                  }}
+                >
+                  <Icon name="plus" size={17} />
+                  Criar categoria
+                </button>
+              </article>
+              <article className="panel">
+                <h2>O seu plano</h2>
+                <p>
+                  As funcionalidades do protótipo estão disponíveis para
+                  experimentar. A escolha de um plano é uma simulação e não cria
+                  uma subscrição paga.
+                </p>
+                <Link href="/planos" className="btn secondary">
+                  Explorar planos <Icon name="arrow" size={16} />
+                </Link>
+              </article>
+            </section>
+          ) : view === "progress" ? (
+            <>
+              <div className="stats-grid">
+                {[
+                  ["Tarefas criadas", counts.total, "list"],
+                  ["Concluídas", counts.done, "check"],
+                  ["Em curso", counts.doing, "clock"],
+                  ["Em atraso", counts.overdue, "calendar"],
+                ].map(([label, value, icon]) => (
+                  <article className="panel stat-card" key={label}>
+                    <Icon
+                      name={icon as "list" | "check" | "clock" | "calendar"}
+                    />
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                  </article>
+                ))}
+              </div>
+              <div className="progress-grid">
+                <article className="panel progress-panel">
+                  <h2>Cada passo conta.</h2>
+                  <div
+                    className="progress-ring"
+                    style={
+                      {
+                        "--progress": `${counts.total ? (counts.done / counts.total) * 100 : 0}%`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div>
+                      <strong>
+                        {counts.total
+                          ? Math.round((counts.done / counts.total) * 100)
+                          : 0}
+                        %
+                      </strong>
+                      <span>concluído</span>
+                    </div>
+                  </div>
+                  <p>
+                    {counts.done} de {counts.total} tarefas concluídas
+                  </p>
+                </article>
+                <article className="panel">
+                  <h2>Por categoria</h2>
+                  {categories.map((c) => {
+                    const group = tasks.filter((t) => t.category === c);
+                    const done = group.filter(
+                      (t) => t.status === "done",
+                    ).length;
+                    return (
+                      <div className="category-progress" key={c}>
+                        <div>
+                          <span>{c}</span>
+                          <small>
+                            {done}/{group.length}
+                          </small>
+                        </div>
+                        <progress max={group.length || 1} value={done} />
+                      </div>
+                    );
+                  })}
+                </article>
+              </div>
+            </>
+          ) : (
+            <>
+              {view === "today" && (
+                <div className="day-overview">
+                  <article className="daily-progress panel">
+                    <div>
+                      <span className="eyebrow">PROGRESSO DE HOJE</span>
+                      <h2>
+                        {dayDone === dayTasks.length && dayTasks.length > 0
+                          ? "Tudo feito. Respire fundo."
+                          : "O seu foco faz a diferença."}
+                      </h2>
+                      <p>
+                        {dayDone} de {dayTasks.length} tarefas concluídas
+                      </p>
+                      <progress max={dayTasks.length || 1} value={dayDone} />
+                    </div>
+                    <span className="progress-medallion">
+                      {dayTasks.length
+                        ? Math.round((dayDone / dayTasks.length) * 100)
+                        : 0}
+                      <small>%</small>
+                    </span>
+                  </article>
+                  <article className="focus-note">
+                    <Icon name="sun" size={26} />
+                    <p>
+                      Nem tudo precisa
+                      <br />
+                      de ser para hoje.
+                    </p>
+                    <span>Escolha o que importa.</span>
+                  </article>
+                </div>
+              )}
+              <section className="task-section" aria-label="Gestão de tarefas">
+                <div className="task-toolbar">
+                  <div className="tabs">
+                    {[
+                      ["all", "Todas"],
+                      ["todo", "Por fazer"],
+                      ["doing", "Em curso"],
+                      ["done", "Concluídas"],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        className={filter === key ? "active" : ""}
+                        aria-pressed={filter === key}
+                        onClick={() => setFilter(key)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="toolbar-right">
+                    <label className="search-field">
+                      <Icon name="search" size={17} />
+                      <input
+                        aria-label="Pesquisar tarefas"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Pesquisar tarefas…"
+                      />
+                    </label>
+                  </div>
+                </div>
+                <div className="filter-row">
+                  <select
+                    aria-label="Filtrar categoria"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="all">Todas as categorias</option>
+                    {categories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filtrar prioridade"
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value)}
+                  >
+                    <option value="all">Todas as prioridades</option>
+                    {Object.entries(priorityLabels).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Ordenar tarefas"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                  >
+                    <option value="date">Ordenar por prazo</option>
+                    <option value="priority">Ordenar por prioridade</option>
+                    <option value="title">Ordenar por nome</option>
+                  </select>
+                  <span>
+                    {filtered.length}{" "}
+                    {filtered.length === 1 ? "tarefa" : "tarefas"}
+                  </span>
+                </div>
+                {view === "calendar" && (
+                  <Calendar
+                    tasks={tasks.filter(
+                      (t) =>
+                        (!projectId || t.project_id === projectId) &&
+                        (filter === "all" || t.status === filter) &&
+                        (category === "all" || t.category === category) &&
+                        (priority === "all" || t.priority === priority) &&
+                        t.title.toLowerCase().includes(search.toLowerCase()),
+                    )}
+                    today={today}
+                    selected={date}
+                    onSelect={setDate}
+                  />
+                )}
+                {view === "calendar" && (
+                  <div className="calendar-list-heading">
+                    <h2>
+                      {date
+                        ? new Date(`${date}T12:00:00`).toLocaleDateString(
+                            "pt-PT",
+                            { day: "numeric", month: "long" },
+                          )
+                        : "Todas as datas"}
+                    </h2>
+                    {date && (
+                      <button
+                        className="text-link"
+                        onClick={() => setDate(null)}
+                      >
+                        Ver todas
+                      </button>
+                    )}
+                  </div>
+                )}
+                {view === "kanban" ? (
+                  <div className="kanban-grid">
+                    {Object.entries(statusLabels).map(([key, label]) => (
+                      <section className="kanban-column" key={key}>
+                        <h2>
+                          <span className={`status-indicator ${key}`} />
+                          {label}
+                          <span>
+                            {filtered.filter((t) => t.status === key).length}
+                          </span>
+                        </h2>
+                        {filtered.filter((t) => t.status === key).map(taskRow)}
+                        {!filtered.some((t) => t.status === key) && (
+                          <p className="muted">Sem tarefas por aqui.</p>
+                        )}
+                      </section>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="task-list panel">
+                    {filtered.length ? (
+                      filtered.map(taskRow)
+                    ) : (
+                      <div className="empty-state">
+                        <span>
+                          <Icon name={search ? "search" : "check"} size={30} />
+                        </span>
+                        <h2>
+                          {search ||
+                          filter !== "all" ||
+                          category !== "all" ||
+                          priority !== "all"
+                            ? "Nenhuma tarefa encontrada."
+                            : "Há espaço para um novo começo."}
+                        </h2>
+                        <p>
+                          {search || filter !== "all"
+                            ? "Experimente ajustar a pesquisa ou os filtros."
+                            : "Crie uma tarefa e comece ao seu ritmo."}
+                        </p>
+                        <button
+                          className="btn secondary small"
+                          onClick={() => setEditing(null)}
+                        >
+                          <Icon name="plus" size={16} />
+                          Criar tarefa
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+              <div className="dashboard-footnote">
+                <span className="status-dot" />
+                {cloud
+                  ? "Os seus dados estão associados à sua conta."
+                  : "Modo local · estas tarefas ficam neste navegador."}
+                <button onClick={exportData}>
+                  Exportar uma cópia <Icon name="download" size={14} />
+                </button>
+              </div>
+            </>
+          )}
+        </main>
+      </div>
+      <input
+        type="file"
+        accept="application/json,.json"
+        ref={file}
+        hidden
+        onChange={readImport}
+      />
+      {editing !== undefined && (
+        <TaskEditor
+          task={editing}
+          projects={projects}
+          categories={categories}
+          onClose={() => setEditing(undefined)}
+          onSave={save}
+          busy={busy}
+          saveError={error}
+          defaultDate={date ?? today}
+          projectId={projectId}
+        />
+      )}{" "}
+      {deleting && (
+        <Modal title="Eliminar esta tarefa?" onClose={() => setDeleting(null)}>
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
+          <p>
+            «{deleting.title}» será eliminada. Esta ação não pode ser desfeita.
+          </p>
+          <div className="modal-actions">
+            <button className="btn secondary" onClick={() => setDeleting(null)}>
+              Manter tarefa
+            </button>
+            <button
+              className="btn danger"
+              disabled={busy}
+              onClick={async () => {
+                if (cloud) {
+                  if (
+                    await runCloud(
+                      () => deleteTask(deleting.id),
+                      "Tarefa eliminada.",
+                    )
+                  )
+                    setDeleting(null);
+                } else if (
+                  store({
+                    ...workspace,
+                    tasks: tasks.filter((t) => t.id !== deleting.id),
+                  })
+                ) {
+                  notify("Tarefa eliminada.");
+                  setDeleting(null);
+                }
+              }}
+            >
+              Eliminar tarefa
+            </button>
+          </div>
+        </Modal>
+      )}
+      {creating && (
+        <Modal
+          title={
+            creating === "project" ? "Um novo projeto" : "Uma nova categoria"
+          }
+          onClose={() => setCreating(null)}
+        >
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const name = newName.trim();
+              if (!name) return;
+              if (cloud) {
+                if (
+                  await runCloud(
+                    () =>
+                      creating === "project"
+                        ? createProject(name)
+                        : createCategory(name),
+                    creating === "project"
+                      ? "Projeto criado."
+                      : "Categoria criada.",
+                  )
+                )
+                  setCreating(null);
+              } else {
+                const next =
+                  creating === "project"
+                    ? {
+                        ...workspace,
+                        projects: [
+                          ...projects,
+                          { id: crypto.randomUUID(), name },
+                        ],
+                      }
+                    : {
+                        ...workspace,
+                        categories: Array.from(
+                          new Set([...workspace.categories, name]),
+                        ),
+                      };
+                if (!backupSchema.safeParse(next).success) {
+                  setError(
+                    "Atingiu o limite de projetos ou categorias do protótipo.",
+                  );
+                  return;
+                }
+                if (store(next)) {
+                  notify(
+                    creating === "project"
+                      ? "Projeto criado."
+                      : "Categoria criada.",
+                  );
+                  setCreating(null);
+                }
+              }
+            }}
+          >
+            <label>
+              Nome
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                maxLength={creating === "project" ? 60 : 40}
+                required
+                autoFocus
+                placeholder={
+                  creating === "project" ? "Ex.: Projeto final" : "Ex.: Saúde"
+                }
+              />
+            </label>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => setCreating(null)}
+              >
+                Cancelar
+              </button>
+              <button className="btn" disabled={busy || !newName.trim()}>
+                Criar
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {pendingImport && (
+        <Modal
+          title="Importar cópia de segurança?"
+          onClose={() => setPendingImport(null)}
+        >
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
+          <p>
+            Esta cópia contém {pendingImport.tasks.length} tarefas e{" "}
+            {pendingImport.projects.length} projetos. Os dados existentes são
+            mantidos; os identificadores repetidos são ignorados.
+          </p>
+          <div className="modal-actions">
+            <button
+              className="btn secondary"
+              onClick={() => setPendingImport(null)}
+            >
+              Cancelar
+            </button>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => importData(pendingImport)}
+            >
+              Importar dados
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

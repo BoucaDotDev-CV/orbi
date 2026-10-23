@@ -1,5 +1,88 @@
-# Orbi
+# Orbi.
 
-Tarefas, prioridades e prazos, num só lugar.
+**Tarefas, prioridades e prazos, num só lugar.**
 
-Protótipo Next.js baseado no documento de identidade e interface da Orbi. Implementação em curso.
+Protótipo em português de Portugal, baseado nas 10 pranchetas do documento Illustrator `tarefa2_alexandrebouça.ai`. Mantém a paleta, Outfit/DM Sans, a homepage responsiva, os planos e a estrutura de navegação. A área de trabalho concretiza as funções descritas no briefing.
+
+## Começar
+
+Requer Node.js 22.13 ou superior e npm.
+
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Abra `http://localhost:3000`. Sem configuração Supabase, o modo local já funciona. As três tarefas iniciais são exemplos editáveis; a primeira alteração grava a lista no navegador. Não são criadas tarefas de exemplo nas contas reais.
+
+## O que está implementado
+
+- Homepage e navegação responsivas; exemplo interativo; perguntas frequentes.
+- Planos Básico, Pro e Ultra, com alternância mensal/anual e subscrição simulada **sem cartões nem cobranças**.
+- Criar, editar, eliminar e concluir tarefas; notas, categorias, prioridades e prazos.
+- Pesquisa, filtros, ordenação, vista do dia, calendário mensal e quadro por estado.
+- Projetos pessoais, categorias personalizadas, checklists e recorrência diária/semanal ao concluir.
+- Indicadores de progresso, exportação e importação JSON com validação e preservação dos dados existentes.
+- Modo local sem conta; registo, login, confirmação por email, recuperação de palavra-passe e logout preparados para Supabase.
+- Separação entre dados locais e dados da conta. Após entrar, pode importar explicitamente a cópia do navegador em «O seu espaço».
+- Esquema PostgreSQL com RLS, índices, autorização por proprietário, quotas e operações transacionais.
+- Dockerfile standalone para Coolify e `/api/health`.
+
+## Ligar a Supabase self-hosted
+
+Use a instância própria, não um projeto Supabase Cloud.
+
+1. Execute **uma vez**, no SQL Editor da sua instância, o conteúdo de `supabase/migrations/20261023145020_initial_orbi.sql`. Este ficheiro cria apenas objetos `orbi_*` em `public`; não altera serviços nem configurações globais. Não volte a executar a migração numa base já instalada.
+2. Preencha `.env.local`:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://a-sua-api-supabase.exemplo.pt
+NEXT_PUBLIC_SUPABASE_ANON_KEY=a-sua-chave-anon
+```
+
+3. Use o URL base público da API/gateway (não o URL do Studio, nem um URL terminado em `/auth/v1` ou `/rest/v1`). A chave é a **anon** da sua instância. Não é necessária nenhuma `service_role`.
+4. Configure o Site URL do Supabase Auth para o domínio da Orbi e autorize os redirects `/auth/callback`, `/auth/callback?next=/conta/password` e `/auth/confirm`. Em desenvolvimento use `http://localhost:3000`. Em Coolify use o domínio HTTPS real.
+5. Configure SMTP para confirmação e recuperação por email. Os endpoints suportam o fluxo PKCE e links com `token_hash`. Para testar confirmação entre dispositivos pode usar no template de confirmação `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`; para recuperação use `type=recovery`.
+6. Reinicie em desenvolvimento. Em produção, defina as variáveis **no build e no runtime** e volte a compilar. Confirme que o Data API expõe `public`. Os `GRANT` necessários já constam da migração.
+
+O cliente verifica a identidade com `getUser()`, compatível também com instâncias com JWT simétrico. As Server Actions verificam a sessão e a propriedade; a RLS aplica a mesma separação no acesso direto ao Data API. Uma sessão inválida nunca é usada como identidade. A sincronização consulta o servidor ao abrir a página e após alterações; não utiliza Realtime nem atualização contínua entre separadores/dispositivos.
+
+As duas variáveis públicas permitem ligar a app e testar o Data API, mas **não dão permissões para executar DDL/migrações**. A instalação do SQL requer o SQL Editor da instância ou uma ligação administrativa autorizada. Não envie credenciais administrativas para o frontend.
+
+## Coolify
+
+Crie uma aplicação a partir desta repo com build pack **Dockerfile**, porta `3000` e health check `/api/health`. Defina as duas variáveis Supabase como build arguments e variáveis de runtime. Associe um domínio HTTPS e configure os redirects de Auth para esse domínio. O container final executa como utilizador `node`, sem privilégios de root.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+O script de desenvolvimento aceita os argumentos habituais de Next e os argumentos de um supervisor de preview. `ORBI_PREVIEW_PRODUCTION=1 npm run dev -- --port 4173` serve a compilação de produção para QA; não é necessário configurar esta variável no Coolify.
+
+## Limites deliberados
+
+- Os preços são os do documento. A escolha de plano é demonstrativa; não concede permissões pagas nem cria um contrato.
+- A colaboração Ultra, anexos, comentários, menções, lembretes/notificações, automatizações, dependências e backups agendados não estão implementados. O Kanban existente organiza as tarefas pessoais.
+- Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
+- Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
+- Sem JavaScript, a informação pública e os links continuam acessíveis; a área interativa e o modo local requerem JavaScript. Não há service worker, fila offline de alterações nem envio de newsletters.
+- A verificação da instância real e os testes de email dependem da configuração fornecida pelo proprietário. Os testes SQL locais não substituem essa validação.
+
+## Estrutura
+
+```text
+src/app/                  Páginas App Router e Server Actions
+src/components/           Componentes visuais e área de trabalho
+src/lib/                  Validação, modo local, dados e clientes Supabase
+supabase/migrations/      Instalação SQL versionada
+tests/                    Regras de tarefas e autorização PostgreSQL em PGlite
+docs/                     Decisões, fontes e evidência de validação
+public/fonts/             Fontes locais e licenças SIL OFL
+```
+
+Não é incluído o ficheiro Illustrator original no repositório. As fontes são distribuídas sob SIL Open Font License; consulte as licenças em `public/fonts/`.

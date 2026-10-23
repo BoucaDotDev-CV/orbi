@@ -1,0 +1,44 @@
+# Decisões de implementação
+
+## Referência visual
+
+Documento de 10 pranchetas fornecido pelo proprietário. Páginas 1–2: briefing e navegação. Páginas 4–5: identidade e componentes. Páginas 6–7: homepage desktop/mobile. Página 8: planos. Página 9: checkout. Página 10: comunicação de marketing. O checkout é adaptado a demonstração sem pagamento; as peças de marketing não são um serviço de newsletter.
+
+Tokens: `#7045F6` marca/ações, `#C5F567` destaque, `#252037` texto, `#C42021` destrutivo, `#DED6FF` superfícies secundárias, `#F5F2FF` fundo. Grelha pública máxima de 1200 px; Outfit nos títulos e DM Sans no corpo, com ficheiros WOFF2 locais.
+
+## Rotas e dados
+
+| Rotas                                                   | Audiência                        | Rendering                                                | Fonte/cache                                                                     | Alterações                                                  |
+| ------------------------------------------------------- | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `/`, `/planos`, páginas legais                          | Pública                          | HTML estático, ilhas cliente para exemplos/preços        | Conteúdo da repo, sem dados pessoais                                            | Rebuild                                                     |
+| `/app`                                                  | Visitante ou utilizador validado | Dinâmico por pedido; dados iniciais da conta no servidor | Supabase com sessão do pedido, sem cache partilhada; visitante usa localStorage | Server Actions + refresh; estado local em evento de storage |
+| `/entrar`, `/registar`, `/recuperar`, `/conta/password` | Pública/sessão                   | Formulários com Server Actions                           | Verificação da sessão no servidor, Proxy refresca cookies                       | Redirecionamento após sucesso                               |
+| `/auth/callback`, `/auth/confirm`                       | Fluxo Auth                       | Route handlers                                           | Código PKCE/token hash verificado pela Supabase                                 | Destinos fixos `/app` ou `/conta/password`                  |
+| `/planos/pagamento`                                     | Pública                          | Query params restritos a plano/período conhecidos        | Sem dados financeiros, estado de demonstração local                             | Sem backend de pagamento                                    |
+| `/api/health`                                           | Pública                          | Resposta mínima                                          | Estado do processo, sem detalhes de infraestrutura                              | Sem efeitos                                                 |
+
+A área de tarefas é uma fronteira cliente justificada por interação e suporte local. As páginas públicas permanecem Server Components. Não há biblioteca de ícones, calendário, gráficos ou estado global; os ícones são SVG e as visualizações usam HTML/CSS.
+
+## Integridade e isolamento
+
+- Nunca usar a `service_role`. Cada operação de dados usa a sessão do próprio utilizador.
+- Server Actions validam entradas com Zod e verificam `getUser()`. Identificadores enviados pelo cliente não determinam a identidade.
+- RLS de SELECT/INSERT/UPDATE/DELETE com `auth.uid() = user_id`, `USING` e `WITH CHECK` nos updates.
+- FK composta impede ligar uma tarefa ao projeto de outra conta. A enumeração de projetos também é protegida por RLS.
+- RPCs com `SECURITY INVOKER`, `search_path` vazio e EXECUTE revogado a PUBLIC/anon. Não existem funções privilegiadas `SECURITY DEFINER`.
+- Importação numa transação e quotas protegidas por advisory lock por conta. Recorrência usa lock, flag persistente e transação; repetir conclusão ou reabrir não duplica a próxima ocorrência.
+- Sem cache de dados privados partilhada, nem armazenamento offline da conta. A exportação é uma ação explícita.
+- Headers básicos de frame, MIME, referrer e permissions; a proteção de origem das Server Actions permanece ativa. Não foi criada uma CSP não testada nem uma alegação de segurança completa.
+
+## Documentação consultada em 2026-10-23
+
+| Tema               | Fonte oficial                                                  | Decisão                                                                                             |
+| ------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Release            | https://registry.npmjs.org/next/latest                         | Next 16.4.3 exato; lockfile commitado                                                               |
+| Aviso de segurança | https://nextjs.org/blog/nextjs-security-update-october-14-2026 | Escolher release posterior ao patch 16.4.1; não ativar flags experimentais de cache                 |
+| Instalação         | https://nextjs.org/docs/app/getting-started/installation       | App Router, TypeScript, lint separado do build                                                      |
+| SSR/Auth           | https://supabase.com/docs/guides/auth/server-side/nextjs       | `@supabase/ssr`, cookies, Proxy, identidade validada                                                |
+| Changelog          | https://supabase.com/changelog.md                              | Rever alterações de self-hosting e exposição do Data API; não migrar a infraestrutura do utilizador |
+| SDK                | https://registry.npmjs.org/@supabase/supabase-js/latest        | SDK 2.118.0 exato; Node >=22                                                                        |
+
+O acesso a uma instância self-hosted pode diferir da versão do serviço gerido. Nenhuma atualização de Postgres, gateway, Auth ou infraestrutura é feita pela app. As duas variáveis solicitadas não permitem inspecionar as versões dos containers nem instalar o SQL automaticamente.
