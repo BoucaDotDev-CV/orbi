@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getAppOrigin } from "@/lib/app-url";
 export async function GET(request: NextRequest) {
   const hash = request.nextUrl.searchParams.get("token_hash");
   const type = request.nextUrl.searchParams.get("type");
@@ -11,12 +12,12 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(
           new URL(
             type === "recovery" ? "/conta/password" : "/app",
-            request.url,
+            getAppOrigin(),
           ),
         );
     }
   }
   return NextResponse.redirect(
-    new URL("/entrar?erro=confirmacao", request.url),
+    new URL("/entrar?erro=confirmacao", getAppOrigin()),
   );
 }

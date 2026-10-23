@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { getAppOrigin } from "@/lib/app-url";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 export type AuthState = { error?: string; message?: string };
@@ -36,13 +36,13 @@ export async function authenticate(
     const name = z.string().trim().min(1).max(60).safeParse(form.get("name"));
     if (!name.success)
       return { error: "Introduza o seu nome (até 60 caracteres)." };
-    const origin = (await headers()).get("origin");
+    const origin = getAppOrigin();
     const { data, error } = await client.auth.signUp({
       email: email.data!,
       password: password.data!,
       options: {
         data: { name: name.data },
-        ...(origin ? { emailRedirectTo: `${origin}/auth/callback` } : {}),
+        emailRedirectTo: `${origin}/auth/callback`,
       },
     });
     if (error)
@@ -55,11 +55,9 @@ export async function authenticate(
       };
   }
   if (mode === "reset") {
-    const origin = (await headers()).get("origin");
+    const origin = getAppOrigin();
     const { error } = await client.auth.resetPasswordForEmail(email.data!, {
-      ...(origin
-        ? { redirectTo: `${origin}/auth/callback?next=/conta/password` }
-        : {}),
+      redirectTo: `${origin}/auth/callback?next=/conta/password`,
     });
     if (error)
       return {

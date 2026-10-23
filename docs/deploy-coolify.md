@@ -1,0 +1,84 @@
+# Publicar a Orbi no Coolify
+
+Domínio escolhido: `https://orbi.phire.fyi`. Esta é a configuração prevista; este documento não confirma um deploy concluído.
+
+## 1. DNS e aplicação
+
+No Cloudflare, crie o registo DNS `orbi` a apontar para o servidor onde o Coolify publica as aplicações. Use o mesmo destino dos serviços existentes nesse servidor. O IP de origem deve ser o IP real do servidor, não um endereço da rede do Cloudflare.
+
+No Coolify, crie uma aplicação a partir da repo privada `FunkyWhiteCat/orbi`, branch `main`, com acesso GitHub autorizado:
+
+| Campo                | Valor                                |
+| -------------------- | ------------------------------------ |
+| Build pack           | Dockerfile                           |
+| Dockerfile           | `/Dockerfile`                        |
+| Base directory       | `/`                                  |
+| Domain               | `https://orbi.phire.fyi`             |
+| Port / Ports exposes | `3000`                               |
+| Health check         | HTTP GET `/api/health`, porta `3000` |
+
+Não é necessário publicar a porta 3000 diretamente na Internet. O proxy do Coolify encaminha o domínio para o container. Configure HTTPS com certificado válido no Coolify; se usar o proxy do Cloudflare, use SSL/TLS Full (strict) com um certificado válido na origem.
+
+## 2. Variáveis da aplicação Orbi
+
+Defina no **recurso da aplicação Orbi** e disponibilize no build e no runtime:
+
+```dotenv
+APP_URL=https://orbi.phire.fyi
+NEXT_PUBLIC_SUPABASE_URL=https://supa.phire.fyi
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<a chave anon já fornecida>
+```
+
+A chave não consta deste documento nem do repositório. O Dockerfile aceita os três build arguments; o domínio também tem um valor de produção predefinido. `APP_URL` é usado pelo servidor para construir os links de confirmação, recuperação e os redirects de Auth sem depender do hostname interno do proxy. Para outro domínio/staging, altere-o tanto no build como no runtime.
+
+Em desenvolvimento, use `APP_URL=http://localhost:3000`, ou outro endereço de loopback e porta efetivamente usados. Apenas HTTPS e HTTP de loopback são aceites; valores com caminho, query, fragmento ou credenciais são rejeitados.
+
+## 3. Variáveis do serviço Supabase
+
+No **recurso Supabase**, em Environment Variables, configure:
+
+```dotenv
+GOTRUE_SITE_URL=https://orbi.phire.fyi
+ADDITIONAL_REDIRECT_URLS=https://orbi.phire.fyi/auth/callback,https://orbi.phire.fyi/auth/callback?next=/conta/password,https://orbi.phire.fyi/auth/confirm
+```
+
+Recrie/reinicie o serviço Auth para aplicar as variáveis. No template oficial atual do Coolify, `GOTRUE_SITE_URL` é lido diretamente e `ADDITIONAL_REDIRECT_URLS` é passado para `GOTRUE_URI_ALLOW_LIST` no container. Se o template instalado tiver sido personalizado ou for de outra versão, confira o mapeamento no Compose antes de alterar os nomes. Noutras instalações Docker oficiais de Supabase, o nome externo equivalente pode ser `SITE_URL`; o valor que deve chegar ao container Auth é `GOTRUE_SITE_URL`.
+
+A instância exige confirmação por email. Configure o SMTP no mesmo recurso: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_ADMIN_EMAIL` e `SMTP_SENDER_NAME`. Os dados do SMTP ficam no Coolify. Confirme que o remetente está autorizado no fornecedor do email.
+
+As rotas da app suportam confirmação PKCE no mesmo navegador e confirmação por token hash. Para esta app, os templates de email com token hash podem usar:
+
+Confirmação de conta:
+
+```html
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup"
+  >Confirmar conta</a
+>
+```
+
+Recuperação de palavra-passe:
+
+```html
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery"
+  >Recuperar acesso</a
+>
+```
+
+## 4. Deploy e verificação
+
+Guarde a configuração e faça Deploy. Depois de o container estar saudável:
+
+1. Abra `/` e `/planos`; confirme que as fontes e os estilos carregam.
+2. Abra `/registar`, crie uma conta de teste e confirme o email. O link deve regressar a `https://orbi.phire.fyi`.
+3. Crie uma tarefa na conta, atualize a página e verifique a persistência. A conta começa vazia; os exemplos pertencem ao modo local.
+4. Teste logout, login e recuperação de palavra-passe.
+5. Teste com duas contas e confirme que cada uma vê apenas as suas tarefas e projetos.
+
+A migração SQL já foi aplicada pelo proprietário e as três tabelas recusam consultas anónimas, como previsto. A verificação de sessões, escrita autenticada, SMTP e deploy ainda depende desta etapa. Não volte a executar a migração inicial numa base onde já foi instalada.
+
+## Fontes verificadas em 2026-10-23
+
+- Coolify, template oficial Supabase: https://github.com/coollabsio/coolify/blob/main/templates/compose/supabase.yaml
+- Supabase, redirect URLs: https://supabase.com/docs/guides/auth/redirect-urls
+- Coolify, Supabase: https://coolify.io/docs/services/supabase
+- Next.js 16.4.3, documentação instalada de self-hosting e redirects em `node_modules/next/dist/docs/`.

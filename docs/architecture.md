@@ -21,6 +21,7 @@ A área de tarefas é uma fronteira cliente justificada por interação e suport
 
 ## Integridade e isolamento
 
+- A origem pública de Auth é resolvida por `APP_URL`, com `https://orbi.phire.fyi` como padrão de produção e loopback em desenvolvimento. Emails e callbacks não derivam o destino dos headers Origin/Host ou do endereço interno do proxy. `next` continua restrito aos dois destinos internos previstos.
 - Nunca usar a `service_role`. Cada operação de dados usa a sessão do próprio utilizador.
 - Server Actions validam entradas com Zod e verificam `getUser()`. Identificadores enviados pelo cliente não determinam a identidade.
 - RLS de SELECT/INSERT/UPDATE/DELETE com `auth.uid() = user_id`, `USING` e `WITH CHECK` nos updates.

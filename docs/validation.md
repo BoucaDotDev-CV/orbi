@@ -5,10 +5,12 @@
 - `npm ci --no-audit --no-fund`: instalação a partir do lockfile.
 - `npm run lint`: regras Next, React, TypeScript e acessibilidade, sem as desativar.
 - `npm run typecheck`: TypeScript estrito.
-- `npm test`: cinco testes/suites aprovados, incluindo execução da migração SQL em PostgreSQL/PGlite com roles `anon` e `authenticated` e duas identidades de utilizador.
+- `npm test`: oito testes/suites aprovados, incluindo execução da migração SQL em PostgreSQL/PGlite com roles `anon` e `authenticated` e duas identidades de utilizador.
 - `NEXT_TELEMETRY_DISABLED=1 npm run build`: compilação de produção Next.js 16.4.3 aprovada; homepage, planos e quatro páginas legais pré-renderizadas; `/app` dinâmico por pedido.
 
 Os testes verificam datas inválidas e anos bissextos; limites do backup; recorrências entre meses/anos; repetição de uma conclusão; reabertura sem duplicar a próxima ocorrência; timestamps com offset vindos de PostgreSQL; leitura e escrita entre contas bloqueadas; tentativa de mudar a propriedade bloqueada; associação a projeto de outra conta bloqueada; importação inválida integralmente revertida; acesso anónimo a tabelas e RPCs negado.
+
+Depois da escolha de `https://orbi.phire.fyi`, foram adicionados três testes da origem de Auth: domínio de produção independente dos headers do proxy, rejeição de URLs com credenciais/caminhos/parâmetros ou protocolo indevido, e preservação de endereços de loopback no desenvolvimento. O build também passou com `APP_URL=https://orbi.phire.fyi`. A publicação no Coolify e os fluxos de email continuam por verificar; a configuração preparada está em `docs/deploy-coolify.md`.
 
 Foi usada ESLint 9.39.4 por compatibilidade com as peer dependencies dos plugins distribuídos em `eslint-config-next@16.4.3`. A versão emite um aviso de descontinuação. Uma tentativa com ESLint 10 passou o lint mas produziu uma árvore de peers incompatível, pelo que não foi retida. Não foram usados `--force` ou `--legacy-peer-deps` para ocultar o conflito.
 

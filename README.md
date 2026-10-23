@@ -52,6 +52,8 @@ As duas variáveis públicas permitem ligar a app e testar o Data API, mas **nã
 
 ## Coolify
 
+O domínio escolhido é `https://orbi.phire.fyi`. Siga o [guia de publicação no Coolify](docs/deploy-coolify.md) para a configuração exata da aplicação, DNS e Auth da Supabase.
+
 Crie uma aplicação a partir desta repo com build pack **Dockerfile**, porta `3000` e health check `/api/health`. Defina as duas variáveis Supabase como build arguments e variáveis de runtime. Associe um domínio HTTPS e configure os redirects de Auth para esse domínio. O container final executa como utilizador `node`, sem privilégios de root.
 
 ```sh
