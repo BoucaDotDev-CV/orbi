@@ -33,8 +33,10 @@ Foi usada ESLint 9.39.4 por compatibilidade com as peer dependencies dos plugins
 
 ## Publicação e Auth
 
-`https://orbi.phire.fyi/` e `/app` foram abertos no navegador. O domínio, o acesso GitHub existente, as variáveis de build/runtime e o healthcheck foram configurados no Coolify. O Supabase manteve as versões das imagens existentes; foram guardados o domínio de Auth e os três redirects da aplicação, e o reinício da versão existente foi confirmado. O painel registou a gravação da configuração. A inspeção posterior das variáveis efetivas e do estado SMTP no contentor não terminou devido à indisponibilidade da observação segura do navegador; não é considerada aprovada.
+`https://orbi.phire.fyi/` e `/app` foram abertos no navegador. O domínio, o acesso GitHub existente, as variáveis de build/runtime e o healthcheck foram configurados no Coolify. O Supabase manteve as versões das imagens existentes; foram guardados o domínio de Auth e os três redirects da aplicação, e o reinício da versão existente foi confirmado. Depois de recuperar a ligação ao navegador, o terminal do contentor Auth confirmou `GOTRUE_SITE_URL=https://orbi.phire.fyi` e os três valores esperados em `GOTRUE_URI_ALLOW_LIST`.
+
+A mesma inspeção, limitada à presença/ausência das variáveis SMTP, confirmou servidor, utilizador, password, email e nome do remetente vazios; apenas a porta está definida. Não foram expostos valores de credenciais nem enviados emails. A entrega de emails está bloqueada até à configuração de SMTP pelo proprietário.
 
 ## Próxima validação com a instância real
 
-Confirmar os valores efetivos de Auth e o SMTP, criar duas contas de teste, confirmar o email, criar/editar/concluir tarefas, importar um backup e verificar os dados persistidos na Supabase. Repetir as tentativas de acesso cruzado pelo Data API e os fluxos de recuperação/logout. Completar a revisão das vistas, desktop/mobile, teclado, falha de rede, navegação e desempenho. O smoke test do modo local publicado não substitui estes testes autenticados.
+Configurar o SMTP e testar a entrega, criar duas contas de teste, confirmar o email, criar/editar/concluir tarefas, importar um backup e verificar os dados persistidos na Supabase. Repetir as tentativas de acesso cruzado pelo Data API e os fluxos de recuperação/logout. Completar a revisão das vistas, desktop/mobile, teclado, falha de rede, navegação e desempenho. O smoke test do modo local publicado não substitui estes testes autenticados.
