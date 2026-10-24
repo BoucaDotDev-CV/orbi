@@ -95,7 +95,12 @@ export function Dashboard({
   }, [raw]);
   const guest: Backup = parsed?.success
     ? parsed.data
-    : { version: 1, tasks: sampleTasks(today), projects: [], categories: [] };
+    : {
+        version: 1,
+        tasks: parsed ? [] : sampleTasks(today),
+        projects: [],
+        categories: [],
+      };
   const workspace = cloud
     ? {
         version: 1 as const,
@@ -314,16 +319,23 @@ export function Dashboard({
     setNavOpen(false);
   }
   function exportData() {
-    const blob = new Blob([JSON.stringify(workspace, null, 2)], {
-      type: "application/json",
+    const original = !cloud && parsed && !parsed.success && raw !== null;
+    const blob = new Blob([original ? raw : JSON.stringify(workspace, null, 2)], {
+      type: original ? "text/plain;charset=utf-8" : "application/json",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `orbi-${today}.json`;
+    link.download = original
+      ? `orbi-armazenamento-original-${today}.txt`
+      : `orbi-${today}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    notify("Cópia de segurança exportada.");
+    notify(
+      original
+        ? "Dados originais exportados para recuperação. O armazenamento foi mantido."
+        : "Cópia de segurança exportada.",
+    );
   }
   async function readImport(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
@@ -485,6 +497,7 @@ export function Dashboard({
             <button
               key={key}
               className={view === key && !projectId ? "active" : ""}
+              aria-current={view === key && !projectId ? "page" : undefined}
               onClick={() => navigate(key)}
             >
               <Icon name={icon} />
@@ -647,9 +660,14 @@ export function Dashboard({
             </div>
           )}
           {parsed && !parsed.success && !cloud && (
-            <div className="error-message">
-              A cópia local está danificada. Exporte os dados do navegador antes
-              de substituir o armazenamento.
+            <div className="error-message" role="alert">
+              <p>
+                A cópia local está danificada. Exporte os dados originais antes
+                de reparar o armazenamento.
+              </p>
+              <button className="btn secondary small" onClick={exportData}>
+                Exportar dados originais
+              </button>
             </div>
           )}
           <div className="sr-only" role="status" aria-live="polite">
@@ -813,7 +831,11 @@ export function Dashboard({
                             {done}/{group.length}
                           </small>
                         </div>
-                        <progress max={group.length || 1} value={done} />
+                        <progress
+                          aria-label={`Tarefas concluídas em ${c}`}
+                          max={group.length || 1}
+                          value={done}
+                        />
                       </div>
                     );
                   })}
@@ -835,7 +857,11 @@ export function Dashboard({
                       <p>
                         {dayDone} de {dayTasks.length} tarefas concluídas
                       </p>
-                      <progress max={dayTasks.length || 1} value={dayDone} />
+                      <progress
+                        aria-label="Tarefas concluídas hoje"
+                        max={dayTasks.length || 1}
+                        value={dayDone}
+                      />
                     </div>
                     <span className="progress-medallion">
                       {dayTasks.length
@@ -857,7 +883,7 @@ export function Dashboard({
               )}
               <section className="task-section" aria-label="Gestão de tarefas">
                 <div className="task-toolbar">
-                  <div className="tabs">
+                  <div className="tabs" role="group" aria-label="Filtrar tarefas por estado">
                     {[
                       ["all", "Todas"],
                       ["todo", "Por fazer"],
@@ -931,7 +957,9 @@ export function Dashboard({
                         (filter === "all" || t.status === filter) &&
                         (category === "all" || t.category === category) &&
                         (priority === "all" || t.priority === priority) &&
-                        t.title.toLowerCase().includes(search.toLowerCase()),
+                        `${t.title} ${t.notes}`
+                          .toLocaleLowerCase("pt")
+                          .includes(search.toLocaleLowerCase("pt")),
                     )}
                     today={today}
                     selected={date}
@@ -1155,7 +1183,7 @@ export function Dashboard({
                 onChange={(e) => setNewName(e.target.value)}
                 maxLength={creating === "project" ? 60 : 40}
                 required
-                autoFocus
+                data-initial-focus
                 placeholder={
                   creating === "project" ? "Ex.: Projeto final" : "Ex.: Saúde"
                 }

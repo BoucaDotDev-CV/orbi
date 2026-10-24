@@ -1,0 +1,1005 @@
+{
+  "date": "2026-10-24",
+  "tools": {
+    "axe": "4.14.0",
+    "lighthouse": "13.5.0",
+    "playwright": "1.62.1"
+  },
+  "publishedBaseline": [
+    {
+      "path": "/",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:07:17.279Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.93,
+      "accessibility": 0.91,
+      "bestPractices": 0.77,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 2017.223,
+          "display": "2.0 s",
+          "score": 0.84
+        },
+        "largest-contentful-paint": {
+          "value": 2975.223,
+          "display": "3.0 s",
+          "score": 0.79
+        },
+        "total-blocking-time": {
+          "value": 39,
+          "display": "40 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 2907.454960721647,
+          "display": "2.9 s",
+          "score": 0.95
+        },
+        "total-byte-weight": {
+          "value": 410767,
+          "display": "Total size was 401 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 220,
+          "display": "Est savings of 78 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 78 KiB",
+          "savings": 220
+        }
+      ]
+    },
+    {
+      "path": "/app",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:07:24.740Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.97,
+      "accessibility": 0.96,
+      "bestPractices": 1,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1386.2237,
+          "display": "1.4 s",
+          "score": 0.97
+        },
+        "largest-contentful-paint": {
+          "value": 2586.2237,
+          "display": "2.6 s",
+          "score": 0.88
+        },
+        "total-blocking-time": {
+          "value": 3,
+          "display": "0 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0.00034230076540867906,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 1386.2237,
+          "display": "1.4 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 441597,
+          "display": "Total size was 431 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 600,
+          "display": "Est savings of 100 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 100 KiB",
+          "savings": 600
+        }
+      ]
+    },
+    {
+      "path": "/planos",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:07:30.744Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.99,
+      "accessibility": 0.92,
+      "bestPractices": 1,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1537.2926,
+          "display": "1.5 s",
+          "score": 0.95
+        },
+        "largest-contentful-paint": {
+          "value": 1837.2926,
+          "display": "1.8 s",
+          "score": 0.98
+        },
+        "total-blocking-time": {
+          "value": 3.5,
+          "display": "0 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0.03173573391762249,
+          "display": "0.032",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 1537.2926,
+          "display": "1.5 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 402135,
+          "display": "Total size was 393 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 300,
+          "display": "Est savings of 76 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 76 KiB",
+          "savings": 300
+        }
+      ]
+    }
+  ],
+  "localBefore": [
+    {
+      "path": "/",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:11:59.028Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.97,
+      "accessibility": 0.91,
+      "bestPractices": 0.96,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1365.759,
+          "display": "1.4 s",
+          "score": 0.97
+        },
+        "largest-contentful-paint": {
+          "value": 2485.506,
+          "display": "2.5 s",
+          "score": 0.9
+        },
+        "total-blocking-time": {
+          "value": 12.5,
+          "display": "10 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0.001495409995790576,
+          "display": "0.001",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 1365.759,
+          "display": "1.4 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 242250,
+          "display": "Total size was 237 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 370,
+          "display": "Est savings of 29 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 29 KiB",
+          "savings": 370
+        }
+      ]
+    },
+    {
+      "path": "/app",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:12:05.129Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.96,
+      "accessibility": 0.96,
+      "bestPractices": 1,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 1356.19065,
+          "display": "1.4 s",
+          "score": 0.98
+        },
+        "largest-contentful-paint": {
+          "value": 2785.1271,
+          "display": "2.8 s",
+          "score": 0.83
+        },
+        "total-blocking-time": {
+          "value": 15.5,
+          "display": "20 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0.0003642245135615284,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 1356.19065,
+          "display": "1.4 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 296991,
+          "display": "Total size was 290 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 450,
+          "display": "Est savings of 54 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 54 KiB",
+          "savings": 450
+        }
+      ]
+    }
+  ],
+  "localAfter": [
+    {
+      "path": "/",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:45:32.945Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.98,
+      "accessibility": 1,
+      "bestPractices": 1,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 755.7511999999999,
+          "display": "0.8 s",
+          "score": 1
+        },
+        "largest-contentful-paint": {
+          "value": 2473.6268,
+          "display": "2.5 s",
+          "score": 0.9
+        },
+        "total-blocking-time": {
+          "value": 15,
+          "display": "20 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 755.7511999999999,
+          "display": "0.8 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 242866,
+          "display": "Total size was 237 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 300,
+          "display": "Est savings of 29 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 29 KiB",
+          "savings": 300
+        }
+      ]
+    },
+    {
+      "path": "/app",
+      "lighthouseVersion": "13.5.0",
+      "fetchTime": "2026-10-24T13:45:38.982Z",
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "score": 0.97,
+      "accessibility": 1,
+      "bestPractices": 1,
+      "runtimeError": null,
+      "warnings": [],
+      "metrics": {
+        "first-contentful-paint": {
+          "value": 753.2663,
+          "display": "0.8 s",
+          "score": 1
+        },
+        "largest-contentful-paint": {
+          "value": 2626.2663000000002,
+          "display": "2.6 s",
+          "score": 0.87
+        },
+        "total-blocking-time": {
+          "value": 11.5,
+          "display": "10 ms",
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "value": 0,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 753.2663,
+          "display": "0.8 s",
+          "score": 1
+        },
+        "total-byte-weight": {
+          "value": 299784,
+          "display": "Total size was 293 KiB",
+          "score": 1
+        },
+        "unused-javascript": {
+          "value": 300,
+          "display": "Est savings of 54 KiB",
+          "score": 0
+        },
+        "font-display-insight": {
+          "score": 1
+        }
+      },
+      "opportunities": [
+        {
+          "id": "unused-javascript",
+          "score": 0,
+          "display": "Est savings of 54 KiB",
+          "savings": 300
+        }
+      ]
+    }
+  ],
+  "largeListBefore": [
+    {
+      "run": 1,
+      "renderMs": 896.8999999994412,
+      "searchMs": 224,
+      "lastTaskKeyboardAccessible": true
+    },
+    {
+      "run": 2,
+      "renderMs": 918.7999999998137,
+      "searchMs": 221,
+      "lastTaskKeyboardAccessible": true
+    },
+    {
+      "run": 3,
+      "renderMs": 903.1000000005588,
+      "searchMs": 213,
+      "lastTaskKeyboardAccessible": true
+    }
+  ],
+  "largeListAfter": [
+    {
+      "run": 1,
+      "renderMs": 335.09999999962747,
+      "searchMs": 161,
+      "lastTaskKeyboardAccessible": true
+    },
+    {
+      "run": 2,
+      "renderMs": 346.79999999981374,
+      "searchMs": 160,
+      "lastTaskKeyboardAccessible": true
+    },
+    {
+      "run": 3,
+      "renderMs": 326.5,
+      "searchMs": 168,
+      "lastTaskKeyboardAccessible": true
+    }
+  ],
+  "axe": {
+    "scans": 42,
+    "violations": 0,
+    "manualReviewCandidates": [
+      {
+        "page": "/",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/planos",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/planos/pagamento?plano=pro",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/entrar",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 8
+      },
+      {
+        "page": "/registar",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 8
+      },
+      {
+        "page": "/recuperar",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 8
+      },
+      {
+        "page": "/conta/password",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 8
+      },
+      {
+        "page": "/cookies",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/privacyPolicy",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/personalDataPolicy",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/termsAndConditions",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "Demonstração armazenamento indisponível",
+        "width": 1440,
+        "id": "color-contrast",
+        "nodes": 7
+      },
+      {
+        "page": "/",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/planos",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/planos",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/planos/pagamento?plano=pro",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/planos/pagamento?plano=pro",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/entrar",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/entrar",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/registar",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/registar",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/recuperar",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/recuperar",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/conta/password",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/conta/password",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/cookies",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/cookies",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/privacyPolicy",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/privacyPolicy",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/personalDataPolicy",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/personalDataPolicy",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "/termsAndConditions",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "/termsAndConditions",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      },
+      {
+        "page": "Demonstração armazenamento indisponível",
+        "width": 390,
+        "id": "color-contrast",
+        "nodes": 1
+      },
+      {
+        "page": "Demonstração armazenamento indisponível",
+        "width": 390,
+        "id": "label-content-name-mismatch",
+        "nodes": 1
+      }
+    ]
+  },
+  "flowChecks": [
+    {
+      "name": "Search notes, combined filters and sorting",
+      "result": "PASS"
+    },
+    {
+      "name": "Calendar markers agree with search in notes",
+      "result": "PASS"
+    },
+    {
+      "name": "Calendar navigation and empty-day selection",
+      "result": "PASS"
+    },
+    {
+      "name": "Kanban status change and progress counts",
+      "result": "PASS"
+    },
+    {
+      "name": "Checklist and recurring completion remain idempotent",
+      "result": "PASS"
+    },
+    {
+      "name": "Export JSON and atomic merge import",
+      "result": "PASS"
+    },
+    {
+      "name": "Malformed import leaves existing data intact",
+      "result": "PASS"
+    },
+    {
+      "name": "Duplicate task identifiers rejected before import",
+      "result": "PASS"
+    },
+    {
+      "name": "Corrupted storage exports the untouched original for recovery",
+      "result": "PASS"
+    },
+    {
+      "name": "Monthly plan and simulated checkout",
+      "result": "PASS"
+    },
+    {
+      "name": "Checkout storage error is reported without false success",
+      "result": "PASS"
+    },
+    {
+      "name": "Public mobile menu closes after anchor selection",
+      "result": "PASS"
+    },
+    {
+      "name": "Public mobile menu Escape restores summary focus",
+      "result": "PASS"
+    },
+    {
+      "name": "Reduced motion disables smooth scrolling and drawer transition",
+      "result": "PASS"
+    }
+  ],
+  "layoutChecks": [
+    {
+      "name": "/",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "/planos",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "/planos/pagamento",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "/entrar",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "long-task",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "long-project",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "long-category-settings",
+      "width": 320,
+      "scroll": 320
+    },
+    {
+      "name": "/",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "/planos",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "/planos/pagamento",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "/entrar",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "long-task",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "long-project",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "long-category-settings",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "/",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "/planos",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "/planos/pagamento",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "/entrar",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "long-task",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "long-project",
+      "width": 768,
+      "scroll": 768
+    },
+    {
+      "name": "long-category-settings",
+      "width": 768,
+      "scroll": 768
+    }
+  ],
+  "keyboardRegression": [
+    {
+      "name": "Deployment and native Auth fallback",
+      "result": "PASS",
+      "detail": {
+        "elapsedMs": 30
+      }
+    },
+    {
+      "name": "Desktop modal keyboard containment and return",
+      "result": "PASS",
+      "detail": "Autofocus; 24 Tab + 24 Shift+Tab; Escape; trigger focus restored"
+    },
+    {
+      "name": "Guest task creation offline and persistence after reload",
+      "result": "PASS",
+      "detail": "Save while offline; data present after reconnect and reload (guest mode only)"
+    },
+    {
+      "name": "Mobile 390x844 /",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /planos",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /planos/pagamento?plano=pro",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /entrar",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /registar",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /recuperar",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile 390x844 /app",
+      "result": "PASS",
+      "detail": {
+        "width": 390,
+        "scroll": 390
+      }
+    },
+    {
+      "name": "Mobile dashboard navigation keyboard",
+      "result": "PASS",
+      "detail": {
+        "focusInside": true,
+        "escapeCloses": true
+      }
+    },
+    {
+      "name": "Mobile nested project dialog",
+      "result": "PASS"
+    },
+    {
+      "name": "Mobile task form fits viewport and saves",
+      "result": "PASS"
+    },
+    {
+      "name": "Local storage failure preserves fields and saved data",
+      "result": "PASS"
+    }
+  ]
+}

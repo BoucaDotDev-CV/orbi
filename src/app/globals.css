@@ -16,7 +16,7 @@
   --lavender: #ded6ff;
   --lime: #c5f567;
   --ink: #252037;
-  --muted: #726c83;
+  --muted: #655e73;
   --bg: #f5f2ff;
   --line: #e8e2f7;
   --danger: #c42021;
@@ -92,7 +92,7 @@ select,
 textarea {
   background: white;
   color: var(--ink);
-  border: 1px solid #dbd5e9;
+  border: 1px solid #8a809d;
   border-radius: 7px;
   padding: 11px 12px;
   min-width: 0;
@@ -327,7 +327,7 @@ textarea:focus-visible {
 }
 .tabs .active {
   background: var(--lavender);
-  color: var(--purple);
+  color: var(--purple-dark);
   font-weight: 600;
 }
 .tabs button:hover {
@@ -677,7 +677,7 @@ progress::-moz-progress-bar {
 }
 .footer-note span {
   font-size: 10px;
-  color: #8c859c;
+  color: var(--muted);
 }
 .page-heading {
   display: flex;
@@ -1130,7 +1130,7 @@ progress::-moz-progress-bar {
 .workspace-label {
   font-size: 9px;
   letter-spacing: 0.14em;
-  color: #9990aa;
+  color: var(--muted);
   font-weight: 600;
   padding: 0 16px;
   margin-bottom: 13px;
@@ -1155,7 +1155,7 @@ progress::-moz-progress-bar {
 }
 .sidebar nav > button.active {
   background: #eae3ff;
-  color: var(--purple);
+  color: var(--purple-dark);
   font-weight: 600;
 }
 .sidebar nav > button:hover {
@@ -1178,12 +1178,12 @@ progress::-moz-progress-bar {
   margin: 28px 6px 10px 16px;
   font-size: 9px;
   letter-spacing: 0.1em;
-  color: #9990aa;
+  color: var(--muted);
 }
 .sidebar-hint {
   padding: 0 16px;
   font-size: 11px;
-  color: #968da5;
+  color: var(--muted);
   line-height: 1.7;
 }
 .sidebar-hint > button {
@@ -1205,6 +1205,7 @@ progress::-moz-progress-bar {
   margin-bottom: 22px;
 }
 .sidebar-promo .eyebrow {
+  color: var(--purple-dark);
   font-size: 8px;
   margin-bottom: 10px;
 }
@@ -1214,7 +1215,7 @@ progress::-moz-progress-bar {
 }
 .sidebar-promo a {
   font-size: 10px;
-  color: var(--purple);
+  color: var(--purple-dark);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1268,7 +1269,7 @@ progress::-moz-progress-bar {
   align-items: center;
   gap: 13px;
   font-size: 11px;
-  color: #958ba8;
+  color: var(--muted);
 }
 .breadcrumb strong {
   font-weight: 500;
@@ -1279,7 +1280,7 @@ progress::-moz-progress-bar {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #81788f;
+  color: var(--muted);
 }
 .dashboard-main {
   max-width: 1370px;
@@ -1427,7 +1428,7 @@ progress::-moz-progress-bar {
   background: transparent;
   font-size: 10px;
   padding: 7px 24px 7px 9px;
-  border-color: #ddd5ec;
+  border-color: #8a809d;
 }
 .filter-row > span {
   margin-left: auto;
@@ -1473,14 +1474,14 @@ progress::-moz-progress-bar {
   align-items: center;
   gap: 8px;
   font-size: 9px;
-  color: #9a8fa9;
+  color: var(--muted);
 }
 .task-title > span svg {
-  color: #9a8fa9;
+  color: var(--muted);
 }
 .task-row.is-done .task-title strong {
   text-decoration: line-through;
-  color: #a8a0b5;
+  color: var(--muted);
 }
 .task-row .tag {
   font-size: 9px;
@@ -1489,7 +1490,7 @@ progress::-moz-progress-bar {
 .task-row .priority-tag {
   min-width: 58px;
   background: none;
-  color: #8e849f;
+  color: var(--muted);
 }
 .task-row .priority-tag i {
   width: 5px;
@@ -1532,7 +1533,7 @@ progress::-moz-progress-bar {
 .dashboard-footnote {
   margin-top: 23px;
   font-size: 9px;
-  color: #968ba5;
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1746,7 +1747,7 @@ progress::-moz-progress-bar {
   gap: 5px;
   overflow: hidden;
 }
-.calendar-day > span {
+.calendar-day > span:not(.sr-only) {
   display: grid;
   place-items: center;
   font-size: 10px;
@@ -1758,7 +1759,7 @@ progress::-moz-progress-bar {
   background: #f8f5ff;
 }
 .calendar-day.outside {
-  color: #c9c1d6;
+  color: var(--muted);
   background: #fcfbfe;
 }
 .calendar-day.is-today > span {
@@ -1790,7 +1791,7 @@ progress::-moz-progress-bar {
   color: var(--purple);
 }
 .day-titles .completed {
-  color: #93a182;
+  color: #486b2f;
   text-decoration: line-through;
   background: #f0f7e8;
 }
@@ -1828,7 +1829,7 @@ progress::-moz-progress-bar {
 .kanban-column > h2 > span:last-child {
   margin-left: auto;
   font-size: 10px;
-  color: #81758e;
+  color: var(--muted);
 }
 .status-indicator {
   width: 7px;
@@ -2936,5 +2937,60 @@ progress::-moz-progress-bar {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.site-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+.avatar {
+  color: var(--purple-dark);
+}
+.status-select {
+  border-color: #8a809d;
+}
+.task-list .task-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.task-list .task-row:focus-within {
+  content-visibility: visible;
+}
+.modal,
+.sidebar {
+  overscroll-behavior: contain;
+}
+.home {
+  overflow-x: clip;
+}
+.workspace-content,
+.breadcrumb,
+.dashboard-heading > div,
+.settings-grid > .panel {
+  min-width: 0;
+}
+.breadcrumb strong {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sync-state {
+  flex-shrink: 0;
+}
+.dashboard-heading h1,
+.settings-grid p,
+.category-chips .tag {
+  overflow-wrap: anywhere;
+}
+.category-chips .tag {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 740px) {
+  .task-list .task-row {
+    contain-intrinsic-size: auto 154px;
   }
 }

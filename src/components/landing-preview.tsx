@@ -19,7 +19,7 @@ export function LandingPreview() {
           Nova tarefa
         </Link>
       </div>
-      <div className="tabs" aria-label="Filtrar exemplo">
+      <div className="tabs" role="group" aria-label="Filtrar exemplo">
         {["Todas", "Em curso", "Concluídas"].map((x) => (
           <button
             key={x}
@@ -64,7 +64,11 @@ export function LandingPreview() {
         <span>Progresso de hoje</span>
         <span>{done.filter(Boolean).length} de 3 tarefas</span>
       </div>
-      <progress max="3" value={done.filter(Boolean).length} />
+      <progress
+        aria-label="Tarefas concluídas no exemplo"
+        max="3"
+        value={done.filter(Boolean).length}
+      />
       <div className="floating-note">
         <span className="tiny-check">
           <Icon name="check" size={15} />

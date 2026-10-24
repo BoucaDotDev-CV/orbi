@@ -154,3 +154,7 @@ Os dados sintéticos das tentativas e da passagem final foram mantidos apenas na
 As parcelas autenticadas de recuperação, sessões, sincronização por reload e falhas de rede acima estão concluídas. Permanecem fora desta evidência a revisão completa de todas as vistas/fluxos, os cenários de falha adicionais referidos acima, dispositivos físicos, Lighthouse e auditoria WCAG completa.
 
 Documentação de apoio consultada: [API Mail.tm](https://docs.mail.tm/) e [changelog Supabase](https://supabase.com/changelog.md). Não foi adotada nenhuma alteração de versão ou infraestrutura do serviço gerido.
+
+## Revisão adicional de vistas, acessibilidade e desempenho — 24/10/2026
+
+O [relatório de qualidade](quality-review-20261024.md) regista problemas reproduzidos no calendário, backups, demonstração de planos, navegação móvel, contraste, alvos de toque e reflow, bem como as correções verificadas localmente. Inclui 42 passagens axe-core, 14 cenários funcionais, 21 combinações de layout, medições Lighthouse e a comparação de uma lista de 500 tarefas. Os [dados estruturados](quality-metrics-20261024.json) distinguem a referência publicada das medições locais. Estas novas correções ainda precisam de publicação e verificação no site; não substituem os limites da evidência de acessibilidade e desempenho descritos no relatório.

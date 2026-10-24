@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { localDate, type Task } from "@/lib/tasks";
 import { Icon } from "./icon";
 export function Calendar({
@@ -24,10 +24,20 @@ export function Calendar({
     d.setDate(start.getDate() + i);
     return d;
   });
+  const tasksByDate = useMemo(() => {
+    const groups = new Map<string, Task[]>();
+    for (const task of tasks) {
+      if (!task.due_date) continue;
+      const group = groups.get(task.due_date);
+      if (group) group.push(task);
+      else groups.set(task.due_date, [task]);
+    }
+    return groups;
+  }, [tasks]);
   return (
     <div className="calendar panel">
       <div className="calendar-toolbar">
-        <h2>
+        <h2 aria-live="polite" aria-atomic="true">
           {month.toLocaleDateString("pt-PT", {
             month: "long",
             year: "numeric",
@@ -73,13 +83,15 @@ export function Calendar({
         ))}
         {dates.map((d) => {
           const iso = localDate(d);
-          const items = tasks.filter((t) => t.due_date === iso);
+          const items = tasksByDate.get(iso) ?? [];
+          const dateId = `calendar-${iso}`;
           return (
             <button
               key={iso}
               onClick={() => onSelect(iso)}
               className={`calendar-day ${d.getMonth() !== month.getMonth() ? "outside" : ""} ${iso === today ? "is-today" : ""} ${selected === iso ? "selected" : ""}`}
-              aria-label={`${d.toLocaleDateString("pt-PT", { day: "numeric", month: "long" })}, ${items.length} tarefas`}
+              aria-describedby={`${dateId}-description`}
+              aria-current={iso === today ? "date" : undefined}
               aria-pressed={selected === iso}
             >
               <span>{d.getDate()}</span>
@@ -102,6 +114,14 @@ export function Calendar({
                 ))}
                 {items.length > 2 && <small>+{items.length - 2} tarefas</small>}
               </div>
+              <span hidden className="sr-only" id={`${dateId}-description`}>
+                {d.toLocaleDateString("pt-PT", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}, {items.length} {items.length === 1 ? "tarefa" : "tarefas"}
+              </span>
             </button>
           );
         })}

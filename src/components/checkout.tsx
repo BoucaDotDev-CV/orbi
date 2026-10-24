@@ -10,6 +10,7 @@ export function Checkout({
   annual: boolean;
 }) {
   const [complete, setComplete] = useState(false);
+  const [error, setError] = useState("");
   const title = plan === "pro" ? "Pro" : "Ultra";
   const price =
     plan === "pro" ? (annual ? "47,88" : "5,00") : annual ? "95,88" : "10,00";
@@ -25,7 +26,7 @@ export function Checkout({
               ? "Mais espaço para os seus projetos."
               : "Experimentar a subscrição"}
           </h1>
-          <p>
+          <p aria-live="polite">
             {complete
               ? "O seu plano de demonstração está pronto."
               : "Está a um passo de dar mais espaço aos seus projetos."}
@@ -51,6 +52,11 @@ export function Checkout({
             Não é necessário cartão. Esta simulação não cria uma subscrição, não
             faz cobranças e guarda a escolha apenas neste navegador.
           </div>
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
           {complete ? (
             <Link className="btn" href="/app">
               Ir para a minha Orbi <Icon name="arrow" />
@@ -61,9 +67,12 @@ export function Checkout({
               onClick={() => {
                 try {
                   localStorage.setItem("orbi:prototype:plan", plan);
+                  setError("");
                   setComplete(true);
                 } catch {
-                  setComplete(true);
+                  setError(
+                    "Não foi possível guardar a escolha neste navegador. Verifique o armazenamento e tente novamente.",
+                  );
                 }
               }}
             >
