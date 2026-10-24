@@ -1,5 +1,6 @@
 "use client";
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -57,6 +58,18 @@ const viewLabels = {
   progress: "O seu progresso",
   settings: "O seu espaço",
 };
+const mobileNavigationQuery = "(max-width: 740px)";
+function subscribeMobileNavigation(listener: () => void) {
+  const media = window.matchMedia(mobileNavigationQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+function mobileNavigationSnapshot() {
+  return window.matchMedia(mobileNavigationQuery).matches;
+}
+function serverMobileNavigationSnapshot() {
+  return false;
+}
 export function Dashboard({
   initial,
   serverToday,
@@ -115,6 +128,50 @@ export function Dashboard({
   const [error, setError] = useState("");
   const [busy, startTransition] = useTransition();
   const [navOpen, setNavOpen] = useState(false);
+  const mobileNavigation = useSyncExternalStore(
+    subscribeMobileNavigation,
+    mobileNavigationSnapshot,
+    serverMobileNavigationSnapshot,
+  );
+  const navigationRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobileNavigation || !navOpen) return;
+    const navigation = navigationRef.current;
+    if (!navigation) return;
+    const trigger = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    navigation.querySelector<HTMLButtonElement>(".sidebar-close")?.focus();
+    function handleKeyDown(event: KeyboardEvent) {
+      // A task/project dialog opened from the menu owns its own keyboard cycle.
+      if (document.querySelector("dialog[open]")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNavOpen(false);
+      } else if (event.key === "Tab") {
+        const controls = Array.from(
+          navigation!.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), [tabindex="0"]',
+          ),
+        ).filter((element) => element.getClientRects().length > 0);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [mobileNavigation, navOpen]);
   const [pendingImport, setPendingImport] = useState<Backup | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const counts = {
@@ -395,7 +452,15 @@ export function Dashboard({
   );
   return (
     <div className="workspace">
-      <aside className={`sidebar ${navOpen ? "open" : ""}`}>
+      <aside
+        ref={navigationRef}
+        id="workspace-navigation"
+        className={`sidebar ${navOpen ? "open" : ""}`}
+        inert={mobileNavigation && !navOpen}
+        role={mobileNavigation && navOpen ? "dialog" : undefined}
+        aria-modal={mobileNavigation && navOpen ? true : undefined}
+        aria-label="Navegação do espaço"
+      >
         <div className="sidebar-brand">
           <Brand />
           <button
@@ -507,14 +572,17 @@ export function Dashboard({
         <button
           className="sidebar-overlay"
           aria-label="Fechar navegação"
+          tabIndex={-1}
           onClick={() => setNavOpen(false)}
         />
       )}
-      <div className="workspace-content">
+      <div className="workspace-content" inert={mobileNavigation && navOpen}>
         <header className="workspace-header">
           <button
             className="icon-button mobile-nav-toggle"
             aria-label="Abrir navegação"
+            aria-expanded={navOpen}
+            aria-controls="workspace-navigation"
             onClick={() => setNavOpen(true)}
           >
             <Icon name="menu" />
