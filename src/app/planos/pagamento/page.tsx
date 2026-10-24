@@ -1,5 +1,6 @@
 import { Header, Footer } from "@/components/site-shell";
 import { Checkout } from "@/components/checkout";
+import "../../checkout.css";
 export const metadata = { title: "Experimentar plano" };
 export default async function Payment({
   searchParams,

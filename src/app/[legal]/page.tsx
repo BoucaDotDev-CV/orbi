@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Header, Footer } from "@/components/site-shell";
+import "../legal.css";
 const pages: Record<string, { title: string; sections: [string, string][] }> = {
   cookies: {
     title: "Política de Cookies",
