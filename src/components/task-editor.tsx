@@ -74,7 +74,7 @@ export function TaskEditor({
             placeholder="Ex.: Preparar a apresentação"
             required
             maxLength={160}
-            autoFocus
+            data-initial-focus
           />
         </label>
         <div className="form-grid">

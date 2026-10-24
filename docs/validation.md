@@ -55,7 +55,7 @@ Não foram usadas chaves administrativas, nem foram incluídos no Git emails das
 
 ## Validação interativa ainda pendente
 
-Completar os fluxos autenticados no navegador publicado, sincronização entre dispositivos, revisão mobile das páginas e menus, ciclo de foco/teclado, restantes vistas e comportamento da interface com falhas de rede. O navegador CUA deixou de responder durante a verificação. O TinyFish permitiu depois uma passagem desktop pelo site publicado, mas não disponibilizou os controlos necessários para concluir as parcelas restantes, conforme a secção seguinte; não são consideradas aprovadas. Não há aprovação Lighthouse ou auditoria WCAG completa.
+Completar os fluxos autenticados no navegador publicado, sincronização entre dispositivos, restantes vistas e falhas de rede na interface da conta. A passagem local descrita na última secção verificou as páginas mobile, o teclado e falhas no modo visitante; as correções de foco ainda precisam de publicação. O bloqueio anterior do navegador e a passagem parcial do TinyFish estão registados abaixo como histórico. Não há aprovação Lighthouse ou auditoria WCAG completa.
 
 ## Passagem publicada com TinyFish — 24 de outubro de 2026
 
@@ -89,3 +89,28 @@ Foi adicionado `npm run test:auth-http`, executado depois do build e também no 
 Passaram também 12 verificações adicionais com a Supabase real e a conta temporária B: pedido **nativo** de recuperação com resposta 303, receção do email com origem pública, redirect correto, callback com o cookie PKCE, sessão reconhecida no SSR, atualização da palavra-passe pelo transporte JavaScript, rejeição da anterior, login nativo com a nova, sessão SSR, logout e remoção dos dados privados do SSR. A credencial sintética foi atualizada apenas no estado privado de QA. Não houve nova conta nem alteração de dados do proprietário.
 
 Lint, TypeScript, os oito testes existentes, build de produção e os 15 cenários HTTP passaram. Estes resultados verificam a compilação local ligada à instância real; não são uma execução visual de navegador nem a verificação desta alteração no deployment. A issue #2 fica aberta até publicar e verificar o fallback no deployment. Continuam pendentes a revisão mobile, o ciclo completo de foco/teclado e as falhas de rede no cliente.
+
+## Retoma no Windows com Chrome instalado — 24 de outubro de 2026
+
+O código foi recuperado de `main` no commit `e2c34fec018b0224030f80aad258a4e18efac722`. Playwright 1.62.1 conseguiu controlar o Chrome já instalado no Windows, em modo headless e com contextos descartáveis. Não foi necessário descarregar outro navegador nem usar o perfil pessoal do proprietário.
+
+### Site publicado
+
+Os quatro formulários foram abertos em contexto com JavaScript desativado. Foi recolhida a referência real de cada Server Action e submetido multipart nativo com dados deliberadamente inválidos, que param na validação antes de qualquer chamada externa de Auth. `/entrar`, `/registar`, `/recuperar` e `/conta/password` responderam com HTTP 303 para o código interno esperado e apresentaram o erro no HTML seguinte. Os percursos completos POST e GET demoraram aproximadamente 396, 232, 192 e 196 ms, respetivamente. A reprodução anterior do timeout com email inválido está assim resolvida no deployment observado. Estes testes não enviaram email, criaram contas nem alteraram passwords. Não identificam o commit do contentor no Coolify.
+
+Foram capturadas as páginas `/`, `/planos`, `/planos/pagamento?plano=pro`, `/entrar`, `/registar`, `/recuperar` e `/app` num viewport mobile de 390 × 844. Todas tinham largura de documento de 390 px, sem overflow horizontal. Foram inspecionadas visualmente capturas da homepage, planos, login e dashboard. Isto é uma passagem Chrome com emulação de viewport/toque; não constitui teste em iOS/Android físico ou aprovação de todos os breakpoints.
+
+No deployment foram reproduzidos dois problemas do menu mobile: o foco permanecia fora da navegação ao abrir e Escape não fechava o menu. O editor de tarefas também abria com foco no botão Fechar, apesar da intenção de focar o título. A passagem local adicional encontrou uma saída do foco do diálogo durante Tab e ausência de reposição de foco no botão de origem.
+
+### Correções e compilação local
+
+- O menu mobile passa a focar o botão Fechar, conter Tab/Shift+Tab, fechar com Escape e repor o foco na origem. A navegação fechada fica `inert`; enquanto está aberta, o conteúdo por trás fica `inert` e o scroll do documento é suspenso. O menu aberto tem nome e semântica de diálogo modal, e o botão de abertura expõe o estado e o destino. O comportamento é limitado ao breakpoint mobile de 740 px.
+- Os diálogos contêm o ciclo Tab/Shift+Tab e repõem explicitamente o foco na origem ao desmontar. O título da tarefa recebe foco depois de `showModal()`. Um diálogo de projeto aberto a partir do menu possui o seu próprio ciclo de teclado: Escape fecha primeiro esse diálogo, mantendo o menu aberto; o segundo Escape fecha o menu.
+- Passaram os 14 cenários finais de navegador na compilação de produção standalone, incluindo os sete percursos mobile anteriores, foco inicial do editor, 24 Tab e 24 Shift+Tab sem sair do diálogo, Escape e reposição de foco; ciclo equivalente no menu; exclusão da navegação fechada; diálogo de projeto sobre o menu; formulário de tarefa mobile dentro do viewport e gravação com sucesso.
+- Com a dashboard visitante já carregada, foi cortada a rede no contexto do navegador. Criar uma tarefa continuou a funcionar; após restabelecer a ligação e recarregar a página, a tarefa persistiu. Não há promessa de abrir ou recarregar a aplicação offline: não existe service worker. Este resultado não verifica a conta sincronizada.
+- Foi simulada uma falha de `localStorage.setItem` apenas no contexto descartável. A interface apresentou o erro, manteve o editor e o título preenchido, e o conteúdo anteriormente gravado permaneceu idêntico. Os dados sintéticos existiram apenas nos contextos de teste.
+- Passaram lint, TypeScript, os oito testes de regras/SQL, build de produção e os 15 cenários `test:auth-http`. O build local não tinha credenciais Supabase; o fallback de configuração foi exercitado localmente e a validação configurada foi exercitada separadamente no deployment. Uma tentativa inicial de build encontrou `EPERM` do Windows na criação de uma pasta; a repetição com acesso de execução adequado terminou com sucesso, sem alteração de dependências ou do lockfile.
+
+### Trabalho ainda por concluir
+
+As correções de teclado desta ronda foram verificadas localmente e propostas numa branch; ainda precisam de publicação e nova verificação no site. A issue #2 mantém-se aberta para o percurso publicado com email válido, receção e callback PKCE, que não foi repetido nesta sessão. As credenciais privadas das contas sintéticas do ambiente anterior não foram transferidas para este checkout. Faltam também falhas de rede na interface autenticada, sincronização entre dispositivos e a restante revisão interativa das vistas. Não foi feita nova auditoria Lighthouse, WCAG completa ou verificação administrativa do Coolify.
