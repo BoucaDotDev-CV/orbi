@@ -55,7 +55,7 @@ Não foram usadas chaves administrativas, nem foram incluídos no Git emails das
 
 ## Validação interativa ainda pendente
 
-Completar os fluxos autenticados no navegador publicado, sincronização entre dispositivos, restantes vistas e falhas de rede na interface da conta. A passagem local descrita na última secção verificou as páginas mobile, o teclado e falhas no modo visitante; as correções de foco ainda precisam de publicação. O bloqueio anterior do navegador e a passagem parcial do TinyFish estão registados abaixo como histórico. Não há aprovação Lighthouse ou auditoria WCAG completa.
+As parcelas de teclado/mobile e os fluxos autenticados descritos nas secções finais foram entretanto verificados no deployment: recuperação por email, sessões, sincronização por reload e falhas de rede na interface. Mantêm-se por concluir a revisão completa das restantes vistas/fluxos, cenários adicionais de falha e testes em dispositivos físicos. O bloqueio anterior do navegador e as passagens parciais abaixo são histórico. Não há aprovação Lighthouse ou auditoria WCAG completa.
 
 ## Passagem publicada com TinyFish — 24 de outubro de 2026
 
@@ -111,6 +111,46 @@ No deployment foram reproduzidos dois problemas do menu mobile: o foco permaneci
 - Foi simulada uma falha de `localStorage.setItem` apenas no contexto descartável. A interface apresentou o erro, manteve o editor e o título preenchido, e o conteúdo anteriormente gravado permaneceu idêntico. Os dados sintéticos existiram apenas nos contextos de teste.
 - Passaram lint, TypeScript, os oito testes de regras/SQL, build de produção e os 15 cenários `test:auth-http`. O build local não tinha credenciais Supabase; o fallback de configuração foi exercitado localmente e a validação configurada foi exercitada separadamente no deployment. Uma tentativa inicial de build encontrou `EPERM` do Windows na criação de uma pasta; a repetição com acesso de execução adequado terminou com sucesso, sem alteração de dependências ou do lockfile.
 
-### Trabalho ainda por concluir
+### Trabalho pendente à data desta etapa
 
 As correções de teclado desta ronda foram verificadas localmente e propostas numa branch; ainda precisam de publicação e nova verificação no site. A issue #2 mantém-se aberta para o percurso publicado com email válido, receção e callback PKCE, que não foi repetido nesta sessão. As credenciais privadas das contas sintéticas do ambiente anterior não foram transferidas para este checkout. Faltam também falhas de rede na interface autenticada, sincronização entre dispositivos e a restante revisão interativa das vistas. Não foi feita nova auditoria Lighthouse, WCAG completa ou verificação administrativa do Coolify.
+
+## Verificação autenticada no deployment — 24 de outubro de 2026
+
+A aplicação publicada em [orbi.phire.fyi](https://orbi.phire.fyi), depois do merge da [proposta #3](https://github.com/FunkyWhiteCat/orbi/pull/3) no commit `a558dd6328ada107c37ae14df47be8d2adafa63a`, foi testada com uma nova conta sintética e uma caixa dedicada de [Mail.tm](https://mail.tm). As credenciais anteriores não estavam disponíveis no Windows. Foram usadas apenas a UI pública, as Server Actions públicas e o email recebido; nenhuma chave administrativa, consulta SQL, configuração Supabase ou serviço de infraestrutura foi alterado.
+
+### Recuperação e sessões
+
+- O registo publicado enviou a confirmação real a partir de `noreply@emails.phire.fyi`. A ligação original usou `https://supa.phire.fyi/auth/v1/verify`; ao abri-la no mesmo contexto, o callback PKCE estabeleceu a sessão e regressou a `/app`.
+- A recuperação com email válido passou por multipart HTTP nativo, com as referências reais do formulário e os cookies do contexto com JavaScript desativado. Terminou em HTTP 303 para `/recuperar?estado=sent`, com a mensagem no HTML, em cerca de 2,0 segundos incluindo a abertura inicial da página.
+- O email de recuperação foi recebido. A ligação original, sem reescrever o hostname ou o destino, regressou a `/conta/password`; a sessão foi reconhecida pelo servidor.
+- A palavra-passe sintética foi alterada através da Server Action por HTTP nativo. A anterior foi recusada, a nova entrou e a sessão foi reconhecida no SSR. A alteração da palavra-passe não foi submetida por UI automatizada.
+- Numa verificação adicional, o próprio navegador com JavaScript desativado preencheu e submeteu o formulário de recuperação. A navegação terminou com a mensagem de sucesso em cerca de 1,8 segundos. O segundo email chegou e a respetiva ligação estabeleceu a sessão de recuperação na página correta. Isto verifica o percurso visual nativo publicado que faltava à [issue #2](https://github.com/FunkyWhiteCat/orbi/issues/2); a issue foi encerrada com esta evidência.
+- O logout foi executado na UI publicada. Os cookies de sessão desapareceram e um novo GET a `/app` não continha o nome nem os títulos privados da conta sintética no HTML do servidor.
+
+### Sincronização entre sessões independentes
+
+Foram iniciados dois contextos Chrome com cookies separados e login independente na mesma conta: desktop 1440 × 1000 e mobile 390 × 844 com emulação de toque. Não foram copiados cookies de um contexto para o outro.
+
+A criação no desktop de um projeto e de uma tarefa com notas, prioridade e associação ao projeto apareceu na sessão móvel depois de recarregar. A edição do título/notas no móvel apareceu no desktop depois de recarregar. A conclusão no móvel foi lida como concluída no desktop. O segundo contexto não se atualizou automaticamente antes do reload, em conformidade com o desenho atual: a aplicação consulta o servidor ao abrir/recarregar e após as próprias alterações; não utiliza Realtime.
+
+Estes resultados verificam duas sessões de navegador isoladas a aceder à instância real. Não constituem uma execução em dois dispositivos físicos ou em Safari/iOS.
+
+### Falhas de rede na interface autenticada
+
+- Com o editor já preenchido, foi desligada a rede apenas no contexto desktop. Criar a tarefa apresentou o erro de ligação e manteve o editor, o título e as notas. A sessão móvel independente confirmou que nenhuma nova tarefa tinha sido criada e que os dados anteriores permaneciam intactos.
+- Depois de restabelecer a rede, o mesmo formulário foi novamente submetido. A sessão móvel leu exatamente uma ocorrência da tarefa.
+- Durante uma edição, foi injetada uma resposta HTTP 503 apenas no pedido da Server Action do contexto de teste, sem contactar ou alterar a infraestrutura. A interface apresentou o erro e preservou os campos editados; a outra sessão confirmou que o valor guardado no servidor não mudara.
+- Depois de retirar a simulação, repetir a gravação atualizou a mesma tarefa. A outra sessão confirmou o título novo, a ausência do antigo e nenhuma duplicação.
+
+Estas falhas foram simuladas antes de uma escrita bem-sucedida. Não verificam perda de resposta depois de o servidor já ter confirmado uma inserção, fila offline, conflito de edições simultâneas ou recuperação de um servidor indisponível.
+
+### Resultado e limites
+
+Passaram 16 verificações de fluxos autenticados, além da criação da caixa dedicada de email. Foram inspecionadas capturas da interface, incluindo o erro offline com os campos preservados. O código funcional não mudou nesta ronda. Não foi necessário voltar a executar a migração, atualizar imagens ou alterar SMTP, confirmação de email, PKCE ou RLS.
+
+Os dados sintéticos das tentativas e da passagem final foram mantidos apenas na conta de QA. Credenciais, tokens, cookies e identificadores das mensagens ficam em ficheiros ignorados por Git; não são incluídos neste relatório nem no repositório. A conta pode ser reutilizada em testes posteriores.
+
+As parcelas autenticadas de recuperação, sessões, sincronização por reload e falhas de rede acima estão concluídas. Permanecem fora desta evidência a revisão completa de todas as vistas/fluxos, os cenários de falha adicionais referidos acima, dispositivos físicos, Lighthouse e auditoria WCAG completa.
+
+Documentação de apoio consultada: [API Mail.tm](https://docs.mail.tm/) e [changelog Supabase](https://supabase.com/changelog.md). Não foi adotada nenhuma alteração de versão ou infraestrutura do serviço gerido.
