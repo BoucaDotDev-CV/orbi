@@ -1,10 +1,11 @@
 {
   "date": "2026-10-24",
   "baselineCommit": "4aa1fcfe9ae0436438ad0e312bba64784cb81229",
+  "candidateInputHash": "SHA-256 of UTF-8 source with LF line endings",
   "candidateInputs": {
-    "next.config.ts": "f3cb12b94a0284c9c69cb93189ea9ba8abdbb06d89f4fe62390b80428a932c69",
-    "src/app/layout.tsx": "4cd2509c5d2c4e56e9168154e2b10ff5afe18c48708185feba10422059c22681",
-    "src/app/globals.css": "05bbeb00bb2cbaf8af8ce6cd5eefb44f341579f504c042d1b455b347227ee2d3"
+    "next.config.ts": "a579ae612ee6a836ea1939f9bcc83eb9966e46e83b8b84c91dda4bd0b5ec195d",
+    "src/app/layout.tsx": "8b2c82c3b76a71560693722960577479fe4fdcb1a3d15ee4bf1c548250ad418d",
+    "src/app/globals.css": "50f3814361711a1edde0a0d4c96bb94f25a24d900f4af1f2384cee26ec8116ea"
   },
   "environment": {
     "origin": "http://127.0.0.1:3100",
