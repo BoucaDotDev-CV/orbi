@@ -6,6 +6,7 @@ import {
   isoDate,
   nextDue,
   sampleTasks,
+  taskInput,
 } from "../src/lib/tasks.ts";
 test("rejects impossible calendar dates and oversized backups", () => {
   assert.equal(isoDate.safeParse("2026-02-30").success, false);
@@ -54,4 +55,20 @@ test("accepts Postgres timezone timestamps in exported data", () => {
     }).success,
     true,
   );
+});
+
+test("backup rejects duplicate identifiers within each entity type", () => {
+  const task = sampleTasks("2026-10-24")[0];
+  const project = { id: task.id, name: "QA" };
+  const backup = { version: 1, tasks: [task], projects: [project], categories: [] };
+  assert.equal(backupSchema.safeParse(backup).success, true);
+  assert.equal(backupSchema.safeParse({ ...backup, tasks: [task, task] }).success, false);
+  assert.equal(backupSchema.safeParse({ ...backup, projects: [project, project] }).success, false);
+});
+
+test("checklist identities cannot be duplicated inside one task", () => {
+  const task = sampleTasks("2026-10-24")[0];
+  const item = { id: task.id, title: "Passo", done: false };
+  assert.equal(taskInput.safeParse({ ...task, checklist: [item] }).success, true);
+  assert.equal(taskInput.safeParse({ ...task, checklist: [item, item] }).success, false);
 });

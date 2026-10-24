@@ -28,7 +28,7 @@ export function Pricing() {
           <h1>Um plano para o seu ritmo.</h1>
           <p>Comece com o essencial. Cresça com os seus projetos.</p>
         </div>
-        <div className="segmented" aria-label="Período de faturação">
+        <div className="segmented" role="group" aria-label="Período de faturação">
           <button
             className={annual ? "active" : ""}
             aria-pressed={annual}

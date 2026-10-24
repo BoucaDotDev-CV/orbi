@@ -38,6 +38,10 @@ export const taskInput = z.object({
       }),
     )
     .max(30)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === items.length,
+      "Os passos têm de ter identificadores únicos.",
+    )
     .default([]),
 });
 export const taskSchema = taskInput.extend({
@@ -49,14 +53,30 @@ export const taskSchema = taskInput.extend({
 export type TaskInput = z.infer<typeof taskInput>;
 export type Task = z.infer<typeof taskSchema>;
 export type Project = { id: string; name: string };
-export const backupSchema = z.object({
-  version: z.literal(1),
-  tasks: z.array(taskSchema).max(500),
-  projects: z
-    .array(z.object({ id: z.uuid(), name: z.string().trim().min(1).max(60) }))
-    .max(50),
-  categories: z.array(z.string().trim().min(1).max(40)).max(40),
-});
+export const backupSchema = z
+  .object({
+    version: z.literal(1),
+    tasks: z.array(taskSchema).max(500),
+    projects: z
+      .array(z.object({ id: z.uuid(), name: z.string().trim().min(1).max(60) }))
+      .max(50),
+    categories: z.array(z.string().trim().min(1).max(40)).max(40),
+  })
+  .superRefine((backup, context) => {
+    for (const key of ["tasks", "projects"] as const) {
+      const ids = new Set<string>();
+      backup[key].forEach((item, index) => {
+        if (ids.has(item.id)) {
+          context.addIssue({
+            code: "custom",
+            path: [key, index, "id"],
+            message: "A cópia contém identificadores repetidos.",
+          });
+        }
+        ids.add(item.id);
+      });
+    }
+  });
 export type Backup = z.infer<typeof backupSchema>;
 export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

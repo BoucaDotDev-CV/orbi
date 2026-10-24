@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "./brand";
+import { MobileMenu } from "./mobile-menu";
 export function Header() {
   return (
     <header className="site-header container">
@@ -18,16 +19,7 @@ export function Header() {
           Entrar
         </Link>
       </div>
-      <details className="mobile-menu">
-        <summary aria-label="Abrir menu">☰</summary>
-        <nav>
-          <Link href="/#produto">Produto</Link>
-          <Link href="/#utilizacao">Utilização</Link>
-          <Link href="/planos">Planos</Link>
-          <Link href="/entrar">Entrar</Link>
-          <Link href="/registar">Registar</Link>
-        </nav>
-      </details>
+      <MobileMenu />
     </header>
   );
 }
