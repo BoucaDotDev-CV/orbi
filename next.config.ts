@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  experimental: { serverActions: { bodySizeLimit: "1mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "1mb" },
+    // Our stylesheet is small; deliver it with HTML to remove a blocking round trip.
+    inlineCss: true,
+  },
   async headers() {
     return [
       {

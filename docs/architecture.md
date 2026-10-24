@@ -21,6 +21,8 @@ Os formulários de Auth são Server Components. Cada resultado termina com um re
 
 A área de tarefas é uma fronteira cliente justificada por interação e suporte local. As páginas públicas permanecem Server Components. Não há biblioteca de ícones, calendário, gráficos ou estado global; os ícones são SVG e as visualizações usam HTML/CSS.
 
+As fontes locais são carregadas por `next/font/local`, com fallback de métricas ajustadas, cache imutável e `display: optional` para evitar a troca tardia de texto em ligações lentas. O build usa `experimental.inlineCss` do Next.js 16.4.3: elimina o pedido de CSS que bloqueava a primeira apresentação, com aumento do HTML e duplicação de estilos no payload do framework. A opção continua experimental e requer nova verificação ao atualizar Next.js. A comparação local, incluindo o resultado menos favorável da simulação padrão e os limites de cache, está em [loading-review-20261024.md](loading-review-20261024.md).
+
 ## Integridade e isolamento
 
 - A origem pública de Auth é resolvida por `APP_URL`, com `https://orbi.phire.fyi` como padrão de produção e loopback em desenvolvimento. Emails e callbacks não derivam o destino dos headers Origin/Host ou do endereço interno do proxy. `next` continua restrito aos dois destinos internos previstos.
