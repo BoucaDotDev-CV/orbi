@@ -1,20 +1,19 @@
-"use client";
-import { useActionState } from "react";
 import Link from "next/link";
 import { authenticate } from "@/app/auth/actions";
+import { getAuthFeedback, type AuthMode } from "@/lib/auth-feedback";
+import { AuthSubmit } from "./auth-submit";
 export function AuthForm({
   mode,
   configured,
+  feedbackCode,
 }: {
-  mode: "login" | "register" | "reset" | "password";
+  mode: AuthMode;
   configured: boolean;
+  feedbackCode?: string | string[];
 }) {
-  const [state, action, pending] = useActionState(
-    authenticate.bind(null, mode),
-    {},
-  );
+  const state = getAuthFeedback(feedbackCode);
   return (
-    <form action={action} className="auth-form">
+    <form action={authenticate.bind(null, mode)} className="auth-form">
       {!configured && (
         <p className="notice">
           A ligação à conta estará disponível em breve. Já pode{" "}
@@ -84,16 +83,7 @@ export function AuthForm({
           {state.message}
         </p>
       )}
-      <button className="btn" disabled={pending || !configured}>
-        {pending
-          ? "Aguarde…"
-          : {
-              login: "Entrar na Orbi",
-              register: "Criar conta",
-              reset: "Enviar instruções",
-              password: "Guardar palavra-passe",
-            }[mode]}
-      </button>
+      <AuthSubmit mode={mode} configured={configured} />
       <p className="auth-switch">
         {mode === "login" ? (
           <>

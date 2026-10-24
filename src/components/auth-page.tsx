@@ -3,11 +3,16 @@ import { Header, Footer } from "./site-shell";
 import { AuthForm } from "./auth-form";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { Icon } from "./icon";
-export function AuthPage({
+import type { AuthMode, AuthSearchParams } from "@/lib/auth-feedback";
+
+export async function AuthPage({
   mode,
+  searchParams,
 }: {
-  mode: "login" | "register" | "reset" | "password";
+  mode: AuthMode;
+  searchParams: AuthSearchParams;
 }) {
+  const { estado } = await searchParams;
   const text = {
     login: ["Bom vê-lo por aqui.", "Entre e continue de onde ficou."],
     register: [
@@ -51,7 +56,11 @@ export function AuthPage({
         <section className="panel auth-panel">
           <h2>{text[0]}</h2>
           <p>{text[1]}</p>
-          <AuthForm mode={mode} configured={!!supabaseConfig()} />
+          <AuthForm
+            mode={mode}
+            configured={!!supabaseConfig()}
+            feedbackCode={estado}
+          />
         </section>
       </main>
       <Footer />

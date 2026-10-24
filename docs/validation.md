@@ -76,3 +76,16 @@ O relatório não confirmou explicitamente a persistência depois de reload nest
 A [execução focada na recuperação sem JavaScript](https://agent.tinyfish.ai/runs/83b1782e-6bf6-4521-b3e8-b577173dedba) abriu `/recuperar` e terminou como `NOT TESTED`: não havia um controlo documentado para desativar JavaScript. Não submeteu o formulário, não enviou email e não alterou credenciais. A issue #2 mantém-se aberta. A ausência desses controlos não foi tratada como um resultado aprovado.
 
 O código funcional não mudou nesta passagem. Para completar estas parcelas é necessário um ambiente de navegador com controlo de viewport, teclado, rede e JavaScript.
+
+
+## Correção do fallback nativo de Auth — 24 de outubro de 2026
+
+Com autorização para usar a ferramenta local, foi encontrado Playwright 1.62.1, mas sem o executável Chromium. O instalador oficial recebeu uma página HTML `Site Unavailable` em vez do arquivo do navegador; a instalação falhou. Não foi exposta uma ferramenta de controlo da extensão local. Não foi executado Chromium, nem foram produzidas novas capturas ou aprovados mobile, foco ou offline no cliente.
+
+A investigação prosseguiu por HTTP. A reprodução nativa que antes excedia 12 segundos passou a terminar em cerca de 0,05 segundos, com a mensagem de validação no HTML, depois de substituir a resposta com FormState por POST → redirect → GET. Os formulários são Server Components; apenas o botão de espera usa `useFormStatus`. As Server Actions mantêm Zod, autenticação e PKCE, e redirecionam para destinos internos fixos com códigos de mensagem permitidos. Não são colocados emails, palavras-passe ou mensagens arbitrárias nos parâmetros. Um código de mensagem não concede sessão nem comprova que uma operação aconteceu.
+
+Foi adicionado `npm run test:auth-http`, executado depois do build e também no CI. Passaram 15 cenários na compilação standalone: entradas inválidas nos quatro formulários, validação adicional de password/nome, pelo transporte nativo e pelo transporte React Server Actions, redirect limitado e mensagem de erro no HTML; códigos desconhecidos e propriedades de protótipo não produzem mensagens. O teste usa apenas entradas inválidas e não faz mutações externas.
+
+Passaram também 12 verificações adicionais com a Supabase real e a conta temporária B: pedido **nativo** de recuperação com resposta 303, receção do email com origem pública, redirect correto, callback com o cookie PKCE, sessão reconhecida no SSR, atualização da palavra-passe pelo transporte JavaScript, rejeição da anterior, login nativo com a nova, sessão SSR, logout e remoção dos dados privados do SSR. A credencial sintética foi atualizada apenas no estado privado de QA. Não houve nova conta nem alteração de dados do proprietário.
+
+Lint, TypeScript, os oito testes existentes, build de produção e os 15 cenários HTTP passaram. Estes resultados verificam a compilação local ligada à instância real; não são uma execução visual de navegador nem a verificação desta alteração no deployment. A issue #2 fica aberta até publicar e verificar o fallback no deployment. Continuam pendentes a revisão mobile, o ciclo completo de foco/teclado e as falhas de rede no cliente.

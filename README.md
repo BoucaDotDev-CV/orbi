@@ -61,8 +61,11 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:auth-http
 npm start
 ```
+
+`test:auth-http` requer um build e verifica os quatro formulários de Auth por HTTP nativo e pelo transporte JavaScript, usando apenas entradas inválidas. Não cria contas, envia emails ou altera dados externos.
 
 O script de desenvolvimento aceita os argumentos habituais de Next e os argumentos de um supervisor de preview. `ORBI_PREVIEW_PRODUCTION=1 npm run dev -- --port 4173` serve a compilação de produção para QA; não é necessário configurar esta variável no Coolify.
 
@@ -72,7 +75,7 @@ O script de desenvolvimento aceita os argumentos habituais de Next e os argument
 - A colaboração Ultra, anexos, comentários, menções, lembretes/notificações, automatizações, dependências e backups agendados não estão implementados. O Kanban existente organiza as tarefas pessoais.
 - Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
 - Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
-- Sem JavaScript, a informação pública e os links continuam acessíveis; a área interativa e o modo local requerem JavaScript. Não há service worker, fila offline de alterações nem envio de newsletters.
+- Sem JavaScript, a informação pública, os links e os formulários de Auth continuam acessíveis; a área interativa e o modo local requerem JavaScript. Não há service worker, fila offline de alterações nem envio de newsletters.
 - A verificação da instância real e os testes de email dependem da configuração fornecida pelo proprietário. Os testes SQL locais não substituem essa validação.
 
 ## Estrutura

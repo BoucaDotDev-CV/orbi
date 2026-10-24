@@ -3,39 +3,40 @@ import { redirect } from "next/navigation";
 import { getAppOrigin } from "@/lib/app-url";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-export type AuthState = { error?: string; message?: string };
+import {
+  authPaths,
+  type AuthMode,
+  type AuthFeedbackCode,
+} from "@/lib/auth-feedback";
+
+function showFeedback(mode: AuthMode, code: AuthFeedbackCode): never {
+  redirect(`${authPaths[mode]}?estado=${code}`);
+}
+
 export async function authenticate(
-  mode: "login" | "register" | "reset" | "password",
-  _state: AuthState,
+  mode: AuthMode,
   form: FormData,
-): Promise<AuthState> {
+): Promise<void> {
+  if (!Object.hasOwn(authPaths, mode)) redirect("/entrar");
   const client = await createClient();
-  if (!client)
-    return {
-      error:
-        "A ligação à Supabase ainda não está configurada. Entretanto, pode experimentar a Orbi sem conta.",
-    };
+  if (!client) showFeedback(mode, "configuration");
   const email = z.email().max(254).safeParse(form.get("email"));
   const password = z.string().min(10).max(128).safeParse(form.get("password"));
   if (mode !== "password" && !email.success)
-    return { error: "Introduza um email válido." };
+    showFeedback(mode, "email");
   if (mode !== "reset" && !password.success)
-    return { error: "A palavra-passe deve ter entre 10 e 128 caracteres." };
+    showFeedback(mode, "password");
   if (mode === "login") {
     const { error } = await client.auth.signInWithPassword({
       email: email.data!,
       password: password.data!,
     });
-    if (error)
-      return {
-        error:
-          "Não foi possível entrar. Verifique os dados e a confirmação do email.",
-      };
+    if (error) showFeedback(mode, "login");
   }
   if (mode === "register") {
     const name = z.string().trim().min(1).max(60).safeParse(form.get("name"));
     if (!name.success)
-      return { error: "Introduza o seu nome (até 60 caracteres)." };
+      showFeedback(mode, "name");
     const origin = getAppOrigin();
     const { data, error } = await client.auth.signUp({
       email: email.data!,
@@ -45,39 +46,26 @@ export async function authenticate(
         emailRedirectTo: `${origin}/auth/callback`,
       },
     });
-    if (error)
-      return {
-        error: "Não foi possível criar a conta. Tente novamente mais tarde.",
-      };
-    if (!data.session)
-      return {
-        message: "Consulte o seu email para confirmar a conta antes de entrar.",
-      };
+    if (error) showFeedback(mode, "register");
+    if (!data.session) showFeedback(mode, "confirmation");
   }
   if (mode === "reset") {
     const origin = getAppOrigin();
     const { error } = await client.auth.resetPasswordForEmail(email.data!, {
       redirectTo: `${origin}/auth/callback?next=/conta/password`,
     });
-    if (error)
-      return {
-        error:
-          "Não foi possível pedir a recuperação. Tente novamente mais tarde.",
-      };
-    return {
-      message:
-        "Se existir uma conta com esse email, receberá as instruções de recuperação.",
-    };
+    if (error) showFeedback(mode, "recovery");
+    showFeedback(mode, "sent");
   }
   if (mode === "password") {
     const {
       data: { user },
     } = await client.auth.getUser();
-    if (!user) return { error: "O link expirou. Peça uma nova recuperação." };
+    if (!user) showFeedback(mode, "expired");
     const { error } = await client.auth.updateUser({
       password: password.data!,
     });
-    if (error) return { error: "Não foi possível atualizar a palavra-passe." };
+    if (error) showFeedback(mode, "update");
   }
   redirect("/app");
 }
