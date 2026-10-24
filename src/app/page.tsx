@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Header, Footer } from "@/components/site-shell";
 import { Icon } from "@/components/icon";
 import { LandingPreview } from "@/components/landing-preview";
+import "./home.css";
 export default function Home() {
   return (
     <>

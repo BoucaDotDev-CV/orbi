@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Header, Footer } from "./site-shell";
+import "@/app/auth.css";
 import { AuthForm } from "./auth-form";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { Icon } from "./icon";

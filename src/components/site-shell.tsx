@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "@/app/site.css";
 import { Brand } from "./brand";
 import { MobileMenu } from "./mobile-menu";
 export function Header() {

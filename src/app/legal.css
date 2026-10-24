@@ -1,0 +1,32 @@
+
+.legal-page {
+  max-width: 760px;
+  padding-block: 65px;
+}
+.legal-page h1 {
+  margin: 12px 0 25px;
+}
+.legal-page h2 {
+  font-size: 21px;
+  margin: 30px 0 15px;
+}
+.legal-page p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.legal-page a {
+  color: var(--purple);
+  text-decoration: underline;
+}
+.legal-page .notice {
+  color: #5f4f84;
+}
+@media (max-width: 740px) {
+  .legal-page {
+    padding-top: 35px;
+  }
+  .legal-page h1 {
+    font-size: 31px;
+  }
+}

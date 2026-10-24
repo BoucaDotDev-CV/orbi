@@ -1,0 +1,3024 @@
+{
+  "date": "2026-10-24",
+  "baseRevision": "7aab88fba69fcc7a4d010d65132a8dd231c6edcb",
+  "measuredCandidateRevision": "f2010328208a742380629aa2d0add035dc9fbf7d",
+  "sourceHashFormat": "SHA-256, UTF-8 with LF line endings",
+  "runtimeInputs": {
+    "src/app/globals.css": "bc252b5d0d810d024135950ec58b06979a4833dc8272b60f74264c44d157a802",
+    "src/app/site.css": "d0d898d9c1c3e27baa2ae8d7ac2668af2c0460dfa3a6afca0157e0a5773b4ff4",
+    "src/app/home.css": "35c291d15a393269c026a9d48e632d63b78aabb1b623d1ba54de6ebf34d336e5",
+    "src/app/plans.css": "18dcc7f88f5a357e933c2cbe2d30f639845a253d426be18080260550d3a947f4",
+    "src/app/auth.css": "fdbcaee450cb113715b7f3d920ca6741e321376a0ea34dbc2617279b84a593c0",
+    "src/app/checkout.css": "2224588ff136dbcf9a18ee8a67bb019cf0073decaf170996035d8a8ffe654d26",
+    "src/app/legal.css": "4a22912bf9864ed4057d9a35062c2c1ff2aff16da926005e92411d39f1032fbf",
+    "src/app/app/workspace.css": "a61cf0e456c817c5fa7cec4c97602f377b15c2aaa9abd8fd04a6064224427301",
+    "src/app/layout.tsx": "8b2c82c3b76a71560693722960577479fe4fdcb1a3d15ee4bf1c548250ad418d",
+    "src/app/page.tsx": "87781ec2e2f4114ec37489af8dcdc880a7fca424a632f358da22421dcd9c38e4",
+    "src/app/app/page.tsx": "3547ed81f7844e3f48f909c442171148c9677a1607a23a236b3d7bcfc067ceba",
+    "src/app/planos/page.tsx": "bae46ea73c5fb4085caeda08ad0adeed6a52b21e58e7d66e4c84860b3264b21c",
+    "src/app/planos/pagamento/page.tsx": "9b26a5066fc42feb3a0e4c7fa102bd61b2ea7a65cad78208c64c45f9211324ef",
+    "src/app/[legal]/page.tsx": "669052b9e86cb3d03d21423afdc16e711bbba804fb6a3cf20eb332e602f7c898",
+    "src/components/site-shell.tsx": "408814c73693e77d83d04453d1779db6c8855d4e550adca471c9d5c1d773b0a4",
+    "src/components/auth-page.tsx": "65f6f758a6d0f57e9e25786c72800a5b90a9dceed1885bb2d423a40769648104",
+    "next.config.ts": "a579ae612ee6a836ea1939f9bcc83eb9966e46e83b8b84c91dda4bd0b5ec195d"
+  },
+  "diagnosis": {
+    "capturedScript": {
+      "bytes": 123156,
+      "sha256": "76a8ebf1b3a80b91e21249124f08147628cee8cbbc4e070697996c377060dbec",
+      "markers": {
+        "NordVPN": true,
+        "Threat Protection Pro": true,
+        "tp-shield": true,
+        "Jangler": true
+      }
+    },
+    "quarantinedPreviousSample": {
+      "valid": false,
+      "runtimeError": null,
+      "failedResources": [],
+      "unexpectedBlockingScripts": [
+        {
+          "origin": "https://orbi.phire.fyi",
+          "pathLength": 456,
+          "path": "[opaque path]",
+          "transferBytes": 124133
+        }
+      ]
+    },
+    "remoteInspection": {
+      "provider": "Firecrawl remote browser",
+      "conditions": "Unthrottled inspection; viewport and Chrome version not recorded; not a Lighthouse comparison",
+      "observed": {
+        "pageTitle": "Orbi. — Menos caos. Mais foco.",
+        "keywordMatches": {
+          "Threat Protection Pro": false,
+          "tp-shield": false,
+          "Jangler": false,
+          "NordVPN": false
+        },
+        "scriptUrls": [
+          "https://orbi.phire.fyi/_next/static/chunks/2r4s4h5xul1n-.js",
+          "https://orbi.phire.fyi/_next/static/chunks/3wbm-994r45kr.js",
+          "https://orbi.phire.fyi/_next/static/chunks/2e268anpfvdoc.js",
+          "https://orbi.phire.fyi/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+          "https://orbi.phire.fyi/_next/static/chunks/0umf92h1sb77c.js",
+          "https://orbi.phire.fyi/_next/static/chunks/194_0i1337xj-.js",
+          "https://orbi.phire.fyi/_next/static/chunks/3la6z-rgl-543.js",
+          "https://orbi.phire.fyi/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "https://orbi.phire.fyi/_next/static/chunks/2i3ckrzv_lau-.js",
+          "https://orbi.phire.fyi/_next/static/chunks/1x6obpmlu1_c2.js",
+          "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+        ],
+        "stylesheetCount": 0,
+        "styleElementsCount": 1,
+        "navigationTiming": {
+          "duration": 711.9,
+          "domInteractive": 631.8,
+          "domContentLoadedEventEnd": 645.1,
+          "loadEventEnd": 711.9
+        },
+        "performanceObservations": {
+          "fcp": 676,
+          "lcp": null
+        }
+      }
+    },
+    "interpretation": "Local HTTPS results included a browser/network addition identified as NordVPN Threat Protection Pro; they do not isolate Orbi server performance. The independent Linux published reference has no unexpected blocking script. No protection settings were changed."
+  },
+  "local": {
+    "devtools": {
+      "baseline": [
+        {
+          "run": 1,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:18:20.223Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1140.282,
+            "largest-contentful-paint": 1140.282,
+            "total-blocking-time": 68.221,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1153,
+            "total-byte-weight": 270106
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:18:39.408Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1082.212,
+            "largest-contentful-paint": 1082.212,
+            "total-blocking-time": 53.05799999999999,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1096,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:18:59.133Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1002.322,
+            "largest-contentful-paint": 1002.322,
+            "total-blocking-time": 65.75,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1012,
+            "total-byte-weight": 273363
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:19:18.278Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1097.765,
+            "largest-contentful-paint": 1097.765,
+            "total-blocking-time": 69.44599999999991,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1106,
+            "total-byte-weight": 270107
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:19:37.351Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1020.459,
+            "largest-contentful-paint": 1020.459,
+            "total-blocking-time": 55.922999999999774,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1045,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:19:56.952Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 995.923,
+            "largest-contentful-paint": 995.923,
+            "total-blocking-time": 58.66899999809266,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1002,
+            "total-byte-weight": 273363
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:20:16.115Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1100.431,
+            "largest-contentful-paint": 1100.431,
+            "total-blocking-time": 74.86700000000019,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1113,
+            "total-byte-weight": 270107
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:20:35.284Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1042.491,
+            "largest-contentful-paint": 1042.491,
+            "total-blocking-time": 76.68299999999999,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1069,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:20:54.784Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1021.209,
+            "largest-contentful-paint": 1021.209,
+            "total-blocking-time": 53.901000000000295,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1031,
+            "total-byte-weight": 273363
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ],
+      "conditions": {
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "lighthouseVersion": "13.5.0",
+        "formFactor": "mobile",
+        "method": "devtools",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      "candidate": [
+        {
+          "run": 1,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:45:25.712Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1295.091,
+            "largest-contentful-paint": 1295.092,
+            "total-blocking-time": 48.27800000000025,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1303,
+            "total-byte-weight": 245375
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:45:44.897Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1024.077,
+            "largest-contentful-paint": 1024.077,
+            "total-blocking-time": 75.02800000000025,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1039,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:46:04.374Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1179.009,
+            "largest-contentful-paint": 1179.009,
+            "total-blocking-time": 62.42399999999998,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1189,
+            "total-byte-weight": 248165
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:46:23.614Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1265.748,
+            "largest-contentful-paint": 1265.748,
+            "total-blocking-time": 60.485999998092666,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1273,
+            "total-byte-weight": 245377
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:46:42.899Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 990.723,
+            "largest-contentful-paint": 990.723,
+            "total-blocking-time": 55.02400000000034,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1007,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:47:02.544Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1252.73,
+            "largest-contentful-paint": 1252.73,
+            "total-blocking-time": 49.38000000000011,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1259,
+            "total-byte-weight": 248167
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:47:21.671Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1293.707,
+            "largest-contentful-paint": 1293.707,
+            "total-blocking-time": 59.264000000000124,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1300,
+            "total-byte-weight": 245376
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:47:40.779Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 994.23,
+            "largest-contentful-paint": 994.23,
+            "total-blocking-time": 53.05400000000054,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1013,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:48:00.134Z",
+          "performance": 1,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1224.298,
+            "largest-contentful-paint": 1224.298,
+            "total-blocking-time": 60.008000000000266,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1233,
+            "total-byte-weight": 248165
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ],
+      "comparison": [
+        {
+          "route": "/",
+          "baseline": {
+            "lcpMs": 1100.431,
+            "fcpMs": 1100.431,
+            "bytes": 270107,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 149755,
+            "documentTransferBytes": 33244
+          },
+          "candidate": {
+            "lcpMs": 1293.707,
+            "fcpMs": 1293.707,
+            "bytes": 245376,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 66364,
+            "documentTransferBytes": 12941
+          }
+        },
+        {
+          "route": "/app",
+          "baseline": {
+            "lcpMs": 1042.491,
+            "fcpMs": 1042.491,
+            "bytes": 325674,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 138640,
+            "documentTransferBytes": 31274
+          },
+          "candidate": {
+            "lcpMs": 994.23,
+            "fcpMs": 994.23,
+            "bytes": 309589,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 76406,
+            "documentTransferBytes": 18037
+          }
+        },
+        {
+          "route": "/planos",
+          "baseline": {
+            "lcpMs": 1002.322,
+            "fcpMs": 1002.322,
+            "bytes": 273363,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 137686,
+            "documentTransferBytes": 30041
+          },
+          "candidate": {
+            "lcpMs": 1224.298,
+            "fcpMs": 1224.298,
+            "bytes": 248165,
+            "performance": 1,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 47278,
+            "documentTransferBytes": 9274
+          }
+        }
+      ]
+    },
+    "simulate": {
+      "baseline": [
+        {
+          "run": 1,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:21:18.737Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 816.37575,
+            "largest-contentful-paint": 2474.7515,
+            "total-blocking-time": 20,
+            "cumulative-layout-shift": 0,
+            "speed-index": 816.37575,
+            "total-byte-weight": 268933
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:21:24.772Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 880.7065,
+            "largest-contentful-paint": 2784.4130000000005,
+            "total-blocking-time": 30.999999999999773,
+            "cumulative-layout-shift": 0,
+            "speed-index": 880.7065,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:21:30.743Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1094.8903,
+            "largest-contentful-paint": 2621.8903,
+            "total-blocking-time": 17,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1094.8903,
+            "total-byte-weight": 272194
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:21:36.508Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 824.5375,
+            "largest-contentful-paint": 2477.075,
+            "total-blocking-time": 22,
+            "cumulative-layout-shift": 0,
+            "speed-index": 824.5375,
+            "total-byte-weight": 268743
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:21:42.314Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 882.18465,
+            "largest-contentful-paint": 2780.3693,
+            "total-blocking-time": 13,
+            "cumulative-layout-shift": 0,
+            "speed-index": 882.18465,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:21:48.277Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1093.901,
+            "largest-contentful-paint": 2474.901,
+            "total-blocking-time": 21,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1093.901,
+            "total-byte-weight": 272194
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:21:54.206Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 816.1666,
+            "largest-contentful-paint": 2626.3332,
+            "total-blocking-time": 22,
+            "cumulative-layout-shift": 0,
+            "speed-index": 816.1666,
+            "total-byte-weight": 269454
+          },
+          "document": {
+            "decodedBytes": 149755,
+            "transferBytes": 33244
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:22:00.128Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 884.59135,
+            "largest-contentful-paint": 2780.1827,
+            "total-blocking-time": 13.5,
+            "cumulative-layout-shift": 0,
+            "speed-index": 884.59135,
+            "total-byte-weight": 325674
+          },
+          "document": {
+            "decodedBytes": 138640,
+            "transferBytes": 31274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:22:06.053Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1093.9171,
+            "largest-contentful-paint": 2624.9171,
+            "total-blocking-time": 20,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1093.9171,
+            "total-byte-weight": 273022
+          },
+          "document": {
+            "decodedBytes": 137686,
+            "transferBytes": 30041
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ],
+      "conditions": {
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+        "lighthouseVersion": "13.5.0",
+        "formFactor": "mobile",
+        "method": "simulate",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        }
+      },
+      "candidate": [
+        {
+          "run": 1,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:48:23.934Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 662.9028,
+            "largest-contentful-paint": 2479.8056,
+            "total-blocking-time": 24,
+            "cumulative-layout-shift": 0,
+            "speed-index": 662.9028,
+            "total-byte-weight": 245377
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:48:30.004Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 874.72305,
+            "largest-contentful-paint": 2777.4461,
+            "total-blocking-time": 12,
+            "cumulative-layout-shift": 0,
+            "speed-index": 874.72305,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:48:35.983Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1093.3614,
+            "largest-contentful-paint": 2475.3614,
+            "total-blocking-time": 21,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1093.3614,
+            "total-byte-weight": 248162
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:48:41.933Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 659.511,
+            "largest-contentful-paint": 2473.022,
+            "total-blocking-time": 18,
+            "cumulative-layout-shift": 0,
+            "speed-index": 659.511,
+            "total-byte-weight": 244203
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:48:47.751Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 883.82275,
+            "largest-contentful-paint": 2783.6455,
+            "total-blocking-time": 15,
+            "cumulative-layout-shift": 0,
+            "speed-index": 883.82275,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:48:53.681Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 654.3933,
+            "largest-contentful-paint": 2475.7866,
+            "total-blocking-time": 20.999999999999773,
+            "cumulative-layout-shift": 0,
+            "speed-index": 654.3933,
+            "total-byte-weight": 248163
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "fetchTime": "2026-10-24T15:48:59.603Z",
+          "performance": 0.97,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 1101.7892,
+            "largest-contentful-paint": 2470.7892,
+            "total-blocking-time": 16,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1101.7892,
+            "total-byte-weight": 245373
+          },
+          "document": {
+            "decodedBytes": 66364,
+            "transferBytes": 12941
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "fetchTime": "2026-10-24T15:49:05.526Z",
+          "performance": 0.96,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 874.7617,
+            "largest-contentful-paint": 2782.5234,
+            "total-blocking-time": 14.5,
+            "cumulative-layout-shift": 0,
+            "speed-index": 874.7617,
+            "total-byte-weight": 309589
+          },
+          "document": {
+            "decodedBytes": 76406,
+            "transferBytes": 18037
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "fetchTime": "2026-10-24T15:49:11.300Z",
+          "performance": 0.98,
+          "accessibility": 1,
+          "metrics": {
+            "first-contentful-paint": 657.41075,
+            "largest-contentful-paint": 2473.8215,
+            "total-blocking-time": 19,
+            "cumulative-layout-shift": 0,
+            "speed-index": 657.41075,
+            "total-byte-weight": 248161
+          },
+          "document": {
+            "decodedBytes": 47278,
+            "transferBytes": 9274
+          },
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ],
+      "comparison": [
+        {
+          "route": "/",
+          "baseline": {
+            "lcpMs": 2477.075,
+            "fcpMs": 816.37575,
+            "bytes": 268933,
+            "performance": 0.98,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 149755,
+            "documentTransferBytes": 33244
+          },
+          "candidate": {
+            "lcpMs": 2473.022,
+            "fcpMs": 662.9028,
+            "bytes": 245373,
+            "performance": 0.98,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 66364,
+            "documentTransferBytes": 12941
+          }
+        },
+        {
+          "route": "/app",
+          "baseline": {
+            "lcpMs": 2780.3693,
+            "fcpMs": 882.18465,
+            "bytes": 325674,
+            "performance": 0.96,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 138640,
+            "documentTransferBytes": 31274
+          },
+          "candidate": {
+            "lcpMs": 2782.5234,
+            "fcpMs": 874.7617,
+            "bytes": 309589,
+            "performance": 0.96,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 76406,
+            "documentTransferBytes": 18037
+          }
+        },
+        {
+          "route": "/planos",
+          "baseline": {
+            "lcpMs": 2621.8903,
+            "fcpMs": 1093.9171,
+            "bytes": 272194,
+            "performance": 0.97,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 137686,
+            "documentTransferBytes": 30041
+          },
+          "candidate": {
+            "lcpMs": 2475.3614,
+            "fcpMs": 657.41075,
+            "bytes": 248162,
+            "performance": 0.98,
+            "accessibility": 1,
+            "cls": 0,
+            "documentDecodedBytes": 47278,
+            "documentTransferBytes": 9274
+          }
+        }
+      ]
+    }
+  },
+  "independentLinux": {
+    "run": "https://github.com/FunkyWhiteCat/orbi/actions/runs/40108288645",
+    "baselineRevision": "7aab88fba69fcc7a4d010d65132a8dd231c6edcb",
+    "candidateRevision": "f2010328208a742380629aa2d0add035dc9fbf7d",
+    "published": {
+      "valid": true,
+      "samples": [
+        {
+          "run": 1,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:45:04.832Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.83,
+          "accessibility": 1,
+          "bestPractices": 0.81,
+          "metrics": {
+            "first-contentful-paint": 1371.689,
+            "largest-contentful-paint": 1371.689,
+            "total-blocking-time": 696.2489999999998,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1381,
+            "total-byte-weight": 282173
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:45:27.298Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.93,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 1011.629,
+            "largest-contentful-paint": 1011.629,
+            "total-blocking-time": 323.79599999997026,
+            "cumulative-layout-shift": 0,
+            "speed-index": 1024,
+            "total-byte-weight": 323966
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:45:47.622Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 886.068,
+            "largest-contentful-paint": 886.068,
+            "total-blocking-time": 118.9340000000002,
+            "cumulative-layout-shift": 0,
+            "speed-index": 893,
+            "total-byte-weight": 271164
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ]
+    },
+    "variants": {
+      "baseline": [
+        {
+          "run": 1,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:46:12.999Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 876.407,
+            "largest-contentful-paint": 876.407,
+            "total-blocking-time": 124.42899999997007,
+            "cumulative-layout-shift": 0,
+            "speed-index": 885,
+            "total-byte-weight": 268892
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:46:32.644Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 904.45,
+            "largest-contentful-paint": 904.45,
+            "total-blocking-time": 163.17200000000003,
+            "cumulative-layout-shift": 0,
+            "speed-index": 915,
+            "total-byte-weight": 325659
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:46:52.798Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 854.381,
+            "largest-contentful-paint": 854.381,
+            "total-blocking-time": 132.16499999999996,
+            "cumulative-layout-shift": 0,
+            "speed-index": 864,
+            "total-byte-weight": 272141
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:47:12.469Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 856.298,
+            "largest-contentful-paint": 856.298,
+            "total-blocking-time": 133.97899999999981,
+            "cumulative-layout-shift": 0,
+            "speed-index": 865,
+            "total-byte-weight": 268892
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:47:31.936Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 888.455,
+            "largest-contentful-paint": 888.456,
+            "total-blocking-time": 179.9699999999998,
+            "cumulative-layout-shift": 0,
+            "speed-index": 899,
+            "total-byte-weight": 325659
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:47:51.756Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 852.567,
+            "largest-contentful-paint": 852.567,
+            "total-blocking-time": 123.80099999999993,
+            "cumulative-layout-shift": 0,
+            "speed-index": 862,
+            "total-byte-weight": 272141
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:48:11.030Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 864.36,
+            "largest-contentful-paint": 864.36,
+            "total-blocking-time": 130.84000000000015,
+            "cumulative-layout-shift": 0,
+            "speed-index": 874,
+            "total-byte-weight": 268892
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:48:30.288Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 899.041,
+            "largest-contentful-paint": 899.041,
+            "total-blocking-time": 167.90000000000055,
+            "cumulative-layout-shift": 0,
+            "speed-index": 909,
+            "total-byte-weight": 325659
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:48:50.308Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 861.327,
+            "largest-contentful-paint": 861.327,
+            "total-blocking-time": 128.6199999999999,
+            "cumulative-layout-shift": 0,
+            "speed-index": 871,
+            "total-byte-weight": 272141
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "run": 1,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:49:15.375Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 864.54,
+            "largest-contentful-paint": 864.54,
+            "total-blocking-time": 120.26999999999998,
+            "cumulative-layout-shift": 0,
+            "speed-index": 874,
+            "total-byte-weight": 244203
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:49:34.967Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 820.589,
+            "largest-contentful-paint": 820.589,
+            "total-blocking-time": 164.11499999999933,
+            "cumulative-layout-shift": 0,
+            "speed-index": 832,
+            "total-byte-weight": 309580
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 1,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:49:54.973Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 827.692,
+            "largest-contentful-paint": 827.692,
+            "total-blocking-time": 133.04799999999977,
+            "cumulative-layout-shift": 0,
+            "speed-index": 837,
+            "total-byte-weight": 248163
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:50:14.276Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 839.247,
+            "largest-contentful-paint": 839.247,
+            "total-blocking-time": 125.95899999999983,
+            "cumulative-layout-shift": 0,
+            "speed-index": 849,
+            "total-byte-weight": 244203
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:50:33.373Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 817.102,
+            "largest-contentful-paint": 817.102,
+            "total-blocking-time": 161.1319999999996,
+            "cumulative-layout-shift": 0,
+            "speed-index": 826,
+            "total-byte-weight": 309580
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 2,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:50:53.163Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 822.45,
+            "largest-contentful-paint": 822.45,
+            "total-blocking-time": 126.31700000000001,
+            "cumulative-layout-shift": 0,
+            "speed-index": 832,
+            "total-byte-weight": 248163
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:51:12.475Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 845.97,
+            "largest-contentful-paint": 845.97,
+            "total-blocking-time": 124.92700000000013,
+            "cumulative-layout-shift": 0,
+            "speed-index": 854,
+            "total-byte-weight": 244203
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/app",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:51:31.624Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.98,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 811.748,
+            "largest-contentful-paint": 811.748,
+            "total-blocking-time": 168.49400000000014,
+            "cumulative-layout-shift": 0,
+            "speed-index": 824,
+            "total-byte-weight": 309580
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        },
+        {
+          "run": 3,
+          "route": "/planos",
+          "lighthouseVersion": "13.5.0",
+          "chrome": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "fetchTime": "2026-10-24T15:51:51.297Z",
+          "formFactor": "mobile",
+          "throttlingMethod": "devtools",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "performance": 0.99,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "metrics": {
+            "first-contentful-paint": 826.368,
+            "largest-contentful-paint": 826.368,
+            "total-blocking-time": 124.04600000000028,
+            "cumulative-layout-shift": 0,
+            "speed-index": 835,
+            "total-byte-weight": 248162
+          },
+          "warnings": [],
+          "validation": {
+            "valid": true,
+            "runtimeError": null,
+            "failedResources": [],
+            "unexpectedBlockingScripts": []
+          }
+        }
+      ]
+    },
+    "comparison": [
+      {
+        "route": "/",
+        "baseline": {
+          "lcpMs": 864.36,
+          "bytes": 268892,
+          "accessibility": 1,
+          "performance": 0.99,
+          "cls": 0
+        },
+        "candidate": {
+          "lcpMs": 845.97,
+          "bytes": 244203,
+          "accessibility": 1,
+          "performance": 0.99,
+          "cls": 0
+        }
+      },
+      {
+        "route": "/app",
+        "baseline": {
+          "lcpMs": 899.041,
+          "bytes": 325659,
+          "accessibility": 1,
+          "performance": 0.98,
+          "cls": 0
+        },
+        "candidate": {
+          "lcpMs": 817.102,
+          "bytes": 309580,
+          "accessibility": 1,
+          "performance": 0.98,
+          "cls": 0
+        }
+      },
+      {
+        "route": "/planos",
+        "baseline": {
+          "lcpMs": 854.381,
+          "bytes": 272141,
+          "accessibility": 1,
+          "performance": 0.99,
+          "cls": 0
+        },
+        "candidate": {
+          "lcpMs": 826.368,
+          "bytes": 248163,
+          "accessibility": 1,
+          "performance": 0.99,
+          "cls": 0
+        }
+      }
+    ]
+  },
+  "verification": {
+    "preservedCssRuleTuples": 659,
+    "computedStyleComparison": {
+      "cases": 63,
+      "checkedProperties": 191632,
+      "differences": [
+        {
+          "name": "Armazenamento danificado",
+          "width": 1440,
+          "differences": [
+            {
+              "index": 62,
+              "tag": "BUTTON",
+              "class": "btn",
+              "prop": "background-color",
+              "before": "rgb(87, 42, 211)",
+              "after": "rgb(88, 43, 213)"
+            }
+          ]
+        },
+        {
+          "name": "Armazenamento danificado",
+          "width": 768,
+          "differences": [
+            {
+              "index": 62,
+              "tag": "BUTTON",
+              "class": "btn",
+              "prop": "background-color",
+              "before": "rgb(86, 41, 211)",
+              "after": "rgb(87, 42, 212)"
+            }
+          ]
+        }
+      ]
+    },
+    "accessibility": [
+      {
+        "name": "/",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/planos",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/planos/pagamento?plano=pro",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/entrar",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/registar",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/recuperar",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/conta/password",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/cookies",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/privacyPolicy",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/personalDataPolicy",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/termsAndConditions",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/app",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Todas as tarefas",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Calendário",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Quadro de tarefas",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu progresso",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu espaço",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog categoria",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog tarefa",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Armazenamento danificado",
+        "width": 1440,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Demonstração armazenamento indisponível",
+        "width": 1440,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/planos",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/planos/pagamento?plano=pro",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/entrar",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/registar",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/recuperar",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/conta/password",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/cookies",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/privacyPolicy",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/personalDataPolicy",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/termsAndConditions",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/app",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Todas as tarefas",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Calendário",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Quadro de tarefas",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu progresso",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu espaço",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog categoria",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog tarefa",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Armazenamento danificado",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Demonstração armazenamento indisponível",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "name": "/",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/planos",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/planos/pagamento?plano=pro",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/entrar",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/registar",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/recuperar",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/conta/password",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      },
+      {
+        "name": "/cookies",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/privacyPolicy",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/personalDataPolicy",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/termsAndConditions",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "name": "/app",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Todas as tarefas",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Calendário",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Quadro de tarefas",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu progresso",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "O seu espaço",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog categoria",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Dialog tarefa",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Armazenamento danificado",
+        "width": 768,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "name": "Demonstração armazenamento indisponível",
+        "width": 768,
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      }
+    ],
+    "flows": {
+      "style-navigation-results": [
+        {
+          "name": "SSR styles and two immutable font resources",
+          "result": "PASS"
+        },
+        {
+          "name": "Client navigation styles /planos",
+          "result": "PASS"
+        },
+        {
+          "name": "Client navigation styles /app",
+          "result": "PASS"
+        },
+        {
+          "name": "Task dialog keeps initial focus and Escape after client navigation",
+          "result": "PASS"
+        },
+        {
+          "name": "Client navigation styles /",
+          "result": "PASS"
+        },
+        {
+          "name": "No client runtime or hydration errors",
+          "result": "PASS"
+        }
+      ],
+      "fonts-bottleneck-final-flow": [
+        {
+          "mode": "normal",
+          "result": "PASS",
+          "paints": [
+            {
+              "start": 1080,
+              "text": "Organize o dia.Dê espaço aoque importa."
+            }
+          ],
+          "cls": 0,
+          "overflow": false,
+          "fonts": [
+            {
+              "bytes": 37232,
+              "duration": 2.699999999254942
+            },
+            {
+              "bytes": 32592,
+              "duration": 2.799999998882413
+            }
+          ]
+        },
+        {
+          "mode": "blocked",
+          "result": "PASS",
+          "paints": [
+            {
+              "start": 1036,
+              "text": "Organize o dia.Dê espaço aoque importa."
+            }
+          ],
+          "cls": 0,
+          "overflow": false,
+          "fonts": [
+            {
+              "bytes": 0,
+              "duration": 10.5
+            },
+            {
+              "bytes": 0,
+              "duration": 10.5
+            }
+          ]
+        },
+        {
+          "mode": "delayed",
+          "result": "PASS",
+          "paints": [
+            {
+              "start": 1088,
+              "text": "Organize o dia.Dê espaço aoque importa."
+            }
+          ],
+          "cls": 0,
+          "overflow": false,
+          "fonts": [
+            {
+              "bytes": 37232,
+              "duration": 3023.300000000745
+            },
+            {
+              "bytes": 32592,
+              "duration": 3023.7000000011176
+            }
+          ]
+        }
+      ],
+      "views-bottleneck-final-flow": [
+        {
+          "name": "Search notes, combined filters and sorting",
+          "result": "PASS"
+        },
+        {
+          "name": "Calendar markers agree with search in notes",
+          "result": "PASS"
+        },
+        {
+          "name": "Calendar navigation and empty-day selection",
+          "result": "PASS"
+        },
+        {
+          "name": "Kanban status change and progress counts",
+          "result": "PASS"
+        },
+        {
+          "name": "Checklist and recurring completion remain idempotent",
+          "result": "PASS"
+        },
+        {
+          "name": "Export JSON and atomic merge import",
+          "result": "PASS"
+        },
+        {
+          "name": "Malformed import leaves existing data intact",
+          "result": "PASS"
+        },
+        {
+          "name": "Duplicate task identifiers rejected before import",
+          "result": "PASS"
+        },
+        {
+          "name": "Corrupted storage exports the untouched original for recovery",
+          "result": "PASS"
+        },
+        {
+          "name": "Monthly plan and simulated checkout",
+          "result": "PASS"
+        },
+        {
+          "name": "Checkout storage error is reported without false success",
+          "result": "PASS"
+        },
+        {
+          "name": "Public mobile menu closes after anchor selection",
+          "result": "PASS"
+        },
+        {
+          "name": "Public mobile menu Escape restores summary focus",
+          "result": "PASS"
+        },
+        {
+          "name": "Reduced motion disables smooth scrolling and drawer transition",
+          "result": "PASS"
+        }
+      ],
+      "layout-bottleneck-final-flow": [
+        {
+          "name": "/",
+          "width": 320,
+          "scroll": 320,
+          "overflow": [
+            {
+              "tag": "SPAN",
+              "class": "orbit orbit-two",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "name": "/planos",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "/planos/pagamento",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "/entrar",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "long-task",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "long-project",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "long-category-settings",
+          "width": 320,
+          "scroll": 320,
+          "overflow": []
+        },
+        {
+          "name": "/",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "/planos",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "/planos/pagamento",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "/entrar",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "long-task",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "long-project",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "long-category-settings",
+          "width": 390,
+          "scroll": 390,
+          "overflow": []
+        },
+        {
+          "name": "/",
+          "width": 768,
+          "scroll": 768,
+          "overflow": [
+            {
+              "tag": "SPAN",
+              "class": "orbit orbit-two",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "name": "/planos",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        },
+        {
+          "name": "/planos/pagamento",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        },
+        {
+          "name": "/entrar",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        },
+        {
+          "name": "long-task",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        },
+        {
+          "name": "long-project",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        },
+        {
+          "name": "long-category-settings",
+          "width": 768,
+          "scroll": 768,
+          "overflow": []
+        }
+      ],
+      "browser-results": [
+        {
+          "name": "Deployment and native Auth fallback",
+          "result": "PASS",
+          "detail": {
+            "elapsedMs": 29
+          }
+        },
+        {
+          "name": "Desktop modal keyboard containment and return",
+          "result": "PASS",
+          "detail": "Autofocus; 24 Tab + 24 Shift+Tab; Escape; trigger focus restored"
+        },
+        {
+          "name": "Guest task creation offline and persistence after reload",
+          "result": "PASS",
+          "detail": "Save while offline; data present after reconnect and reload (guest mode only)"
+        },
+        {
+          "name": "Mobile 390x844 /",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /planos",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /planos/pagamento?plano=pro",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /entrar",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /registar",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /recuperar",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile 390x844 /app",
+          "result": "PASS",
+          "detail": {
+            "width": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "name": "Mobile dashboard navigation keyboard",
+          "result": "PASS",
+          "detail": {
+            "focusInside": true,
+            "escapeCloses": true
+          }
+        },
+        {
+          "name": "Mobile nested project dialog",
+          "result": "PASS"
+        },
+        {
+          "name": "Mobile task form fits viewport and saves",
+          "result": "PASS"
+        },
+        {
+          "name": "Local storage failure preserves fields and saved data",
+          "result": "PASS"
+        }
+      ]
+    },
+    "unitAndSqlAndAuditTests": 14,
+    "authHttpScenarios": 15,
+    "lint": true,
+    "typecheck": true,
+    "productionBuild": true,
+    "ci": "https://github.com/FunkyWhiteCat/orbi/actions/runs/40108288450"
+  },
+  "limits": [
+    "Controlled builds in guest mode; candidate not published.",
+    "Windows DevTools times are mixed; the Linux gains are small for public pages. Do not extrapolate to all visitors.",
+    "Published Linux reference has one sample per route and is not a paired production before/after comparison.",
+    "No physical devices, Safari, actual screen-reader testing, field INP or real Supabase integration in this change.",
+    "Axe incomplete items retained. No WCAG certification."
+  ]
+}

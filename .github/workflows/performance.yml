@@ -1,0 +1,55 @@
+name: Independent performance comparison
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "next.config.ts"
+      - "package*.json"
+      - "scripts/measure-performance.mjs"
+      - "scripts/performance-*.mjs"
+      - ".github/workflows/performance.yml"
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: startsWith(github.head_ref, 'perf/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            baseline/package-lock.json
+            candidate/package-lock.json
+      - name: Install and build both revisions
+        run: |
+          npm ci --prefix baseline
+          npm ci --prefix candidate
+          npm run build --prefix baseline
+          npm run build --prefix candidate
+          npm install --prefix candidate/tmp/audit-tools --no-save --package-lock=false --ignore-scripts lighthouse@13.5.0
+      - name: Measure published site, baseline and candidate
+        working-directory: candidate
+        env:
+          QA_BASELINE_DIR: ../baseline
+        run: node scripts/performance-compare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-comparison
+          path: candidate/tmp/performance-comparison/
+          retention-days: 14

@@ -1,0 +1,36 @@
+name: Published site performance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install isolated audit tools
+        run: npm install --prefix tmp/audit-tools --no-save --package-lock=false --ignore-scripts lighthouse@13.5.0
+      - name: Measure public guest pages
+        env:
+          QA_ORIGIN: https://orbi.phire.fyi
+          QA_RUNS: "3"
+          QA_LOG_COMPACT: "1"
+        run: |
+          export QA_TAG="published-${GITHUB_RUN_ID}-devtools"
+          export QA_THROTTLING_METHOD=devtools
+          node scripts/measure-performance.mjs
+          export QA_TAG="published-${GITHUB_RUN_ID}-simulate"
+          export QA_THROTTLING_METHOD=simulate
+          node scripts/measure-performance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-performance
+          path: tmp/performance/
+          retention-days: 14

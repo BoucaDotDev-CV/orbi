@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { validateMeasurement } from "./performance-validation.mjs";
 
 // Audit tools stay outside the application's dependencies and production image.
 const modules = path.resolve(process.env.QA_TOOLS_DIR || "tmp/audit-tools/node_modules");
@@ -34,12 +35,10 @@ try {
       const name = `${run}-${route === "/" ? "home" : route.slice(1)}`;
       await fs.writeFile(path.join(directory, `${name}.json`), report.report[0]);
       await fs.writeFile(path.join(directory, `${name}.html`), report.report[1]);
-      const requests = lhr.audits["network-requests"].details.items;
-      const failures = requests.filter(request =>
-        ["Document", "Stylesheet", "Script", "Font"].includes(request.resourceType) &&
-        (request.failed || request.statusCode >= 400));
-      if (lhr.runtimeError || failures.length) {
-        throw new Error(`Invalid measurement for ${route}: missing critical resources or runtime error. See ${name}.json.`);
+      const validation = validateMeasurement(lhr);
+      if (!validation.valid) {
+        await fs.writeFile(path.join(directory, `${name}-invalid.json`), JSON.stringify(validation, null, 2));
+        throw new Error(`Invalid measurement for ${route}: failed resources or an unexpected blocking script. Keep the raw report for diagnosis; do not compare its scores. See ${name}-invalid.json.`);
       }
       const entry = {
         run, route,
@@ -57,10 +56,15 @@ try {
           "cumulative-layout-shift", "speed-index", "total-byte-weight",
         ].map(id => [id, lhr.audits[id].numericValue])),
         warnings: lhr.runWarnings,
+        validation,
       };
       results.push(entry);
       await fs.writeFile(path.join(directory, "summary.json"), JSON.stringify(results, null, 2) + "\n");
-      console.log(JSON.stringify(entry));
+      console.log(JSON.stringify(process.env.QA_LOG_COMPACT ? {
+        run, route, throttlingMethod: method, performance: entry.performance,
+        accessibility: entry.accessibility, lcpMs: entry.metrics["largest-contentful-paint"],
+        bytes: entry.metrics["total-byte-weight"], valid: true,
+      } : entry));
     }
   }
 } finally {

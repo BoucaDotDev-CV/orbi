@@ -1,0 +1,135 @@
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 95px;
+  padding-block: 70px 85px;
+  align-items: center;
+}
+.auth-aside h1 {
+  font-size: 44px;
+  line-height: 1.1;
+  margin-bottom: 22px;
+}
+.auth-aside > p:not(.eyebrow) {
+  color: var(--muted);
+}
+.auth-art {
+  position: relative;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+}
+.auth-art > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transform: rotate(-5deg);
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 5px 25px #7045f60a;
+  font-size: 13px;
+}
+.auth-art > div > svg {
+  background: var(--lime);
+  border-radius: 50%;
+  padding: 6px;
+  width: 40px;
+  height: 40px;
+}
+.auth-orbit {
+  position: absolute;
+  width: 240px;
+  height: 110px;
+  border: 1px solid #c9b9ff;
+  border-radius: 50%;
+  transform: rotate(-23deg);
+}
+.auth-panel {
+  padding: 34px;
+}
+.auth-panel h2 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+.auth-panel > p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.auth-form > .btn {
+  margin-top: 4px;
+}
+.form-link {
+  font-size: 11px;
+  color: var(--purple);
+  align-self: flex-end;
+}
+.auth-form .muted {
+  font-size: 11px;
+}
+.auth-form a:not(.btn) {
+  text-decoration: underline;
+}
+.auth-switch {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.auth-switch a {
+  color: var(--purple);
+}
+@media (max-width: 1200px) {
+  .auth-layout {
+    gap: 50px;
+  }
+  .auth-aside h1 {
+    font-size: 40px;
+  }
+}
+@media (max-width: 960px) {
+  .auth-layout {
+    gap: 30px;
+  }
+  .auth-panel {
+    padding: 28px;
+  }
+  .auth-aside h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 740px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    padding-block: 35px 50px;
+    gap: 30px;
+  }
+  .auth-aside h1 {
+    font-size: 35px;
+  }
+  .auth-aside > p:not(.eyebrow) {
+    font-size: 13px;
+  }
+  .auth-art {
+    display: none;
+  }
+  .auth-aside .text-link {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  .auth-panel {
+    padding: 26px;
+  }
+  .auth-panel h2 {
+    font-size: 25px;
+  }
+}
