@@ -1,5 +1,20 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const outfit = localFont({
+  src: "../../public/fonts/outfit.woff2",
+  variable: "--font-outfit",
+  weight: "400 800",
+  // Keep the first readable frame on slow links instead of swapping text later.
+  display: "optional",
+});
+const dmSans = localFont({
+  src: "../../public/fonts/dm-sans.woff2",
+  variable: "--font-dm-sans",
+  weight: "400 700",
+  display: "optional",
+});
 export const metadata: Metadata = {
   title: { default: "Orbi. — Menos caos. Mais foco.", template: "%s · Orbi." },
   description:
@@ -12,23 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-PT">
-      <head>
-        <link
-          rel="preload"
-          href="/fonts/outfit.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/dm-sans.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-      </head>
+    <html lang="pt-PT" className={`${outfit.variable} ${dmSans.variable}`}>
       <body>
         <a className="skip-link" href="#conteudo">
           Saltar para o conteúdo
