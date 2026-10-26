@@ -49,3 +49,13 @@ O CSS comum permanece no layout raiz; cada área/página importa os seus estilos
 | SDK                | https://registry.npmjs.org/@supabase/supabase-js/latest        | SDK 2.118.0 exato; Node >=22                                                                        |
 
 O acesso a uma instância self-hosted pode diferir da versão do serviço gerido. Nenhuma atualização de Postgres, gateway, Auth ou infraestrutura é feita pela app. As duas variáveis solicitadas não permitem inspecionar as versões dos containers nem instalar o SQL automaticamente.
+
+## Concorrência e importação
+
+Cada tarefa tem uma revisão inteira. No PostgreSQL, um trigger incrementa a revisão em todos os updates, incluindo conclusão por RPC. A gravação do editor inclui `id`, `user_id` e a revisão original no predicado; zero linhas afetadas indica conflito ou eliminação, mantendo o formulário. Apenas os campos de detalhe alterados são enviados, sem estado, `completed_at` ou `recurrence_spawned`.
+
+No modo visitante, todos os escritores, incluindo a inicialização dos exemplos, leem e validam a cópia mais recente dentro do mesmo Web Lock por origem. As revisões são comparadas dentro desse lock. Os backups v1 anteriores recebem revisão zero ao serem lidos. Os exemplos recebem UUIDs aleatórios, persistidos uma vez; tarefas existentes conservam os seus identificadores.
+
+A RPC de importação serializa por conta, mantém `SECURITY INVOKER`, ownership e RLS e executa numa transação. Reconhece IDs pertencentes à conta ou `import_source_id` já importados. Para novos itens, gera IDs aleatórios e guarda a relação com a origem por conta, remapeando as referências a projetos. Reimportar a mesma cópia, ou uma exportação dos IDs de destino, não duplica os itens. Os resultados incluem contagens de tarefas, projetos e categorias importados/ignorados. Uma falha de validação ou quota reverte a operação.
+
+A nova migração deve preceder o deployment do frontend. A validação local está em `docs/issue-fixes-20261026.md`.

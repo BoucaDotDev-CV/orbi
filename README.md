@@ -33,7 +33,7 @@ Abra `http://localhost:3000`. Sem configuração Supabase, o modo local já func
 
 Use a instância própria, não um projeto Supabase Cloud.
 
-1. Execute **uma vez**, no SQL Editor da sua instância, o conteúdo de `supabase/migrations/20261023145020_initial_orbi.sql`. Este ficheiro cria apenas objetos `orbi_*` em `public`; não altera serviços nem configurações globais. Não volte a executar a migração numa base já instalada.
+1. Execute **uma vez**, no SQL Editor da sua instância, o conteúdo de `supabase/migrations/20261023145020_initial_orbi.sql`. Este ficheiro cria apenas objetos `orbi_*` em `public`; não altera serviços nem configurações globais. Não volte a executar a migração inicial numa base já instalada. Depois, aplique uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql`, tanto nas instalações novas como nas já existentes, **antes de publicar esta versão da aplicação**. A atualização acrescenta revisões às tarefas e remapeamento de IDs na importação; preserva os dados e as políticas RLS.
 2. Preencha `.env.local`:
 
 ```dotenv
@@ -62,8 +62,12 @@ npm run typecheck
 npm test
 npm run build
 npm run test:auth-http
+npx playwright install --with-deps chromium
+npm run test:browser
 npm start
 ```
+
+`test:browser` requer um build e testa conflitos entre separadores, falhas de armazenamento, reflow, pesquisa, foco, alvos e contraste com Chromium/axe. As verificações automatizadas não demonstram conformidade WCAG completa nem substituem leitores de ecrã reais.
 
 `test:auth-http` requer um build e verifica os quatro formulários de Auth por HTTP nativo e pelo transporte JavaScript, usando apenas entradas inválidas. Não cria contas, envia emails ou altera dados externos.
 

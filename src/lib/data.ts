@@ -30,7 +30,7 @@ export async function loadWorkspace() {
     client
       .from("orbi_tasks")
       .select(
-        "id,title,notes,category,priority,status,due_date,project_id,recurrence,recurrence_spawned,checklist,created_at,completed_at",
+        "id,revision,title,notes,category,priority,status,due_date,project_id,recurrence,recurrence_spawned,checklist,created_at,completed_at",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })

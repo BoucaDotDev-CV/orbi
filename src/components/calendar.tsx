@@ -75,6 +75,15 @@ export function Calendar({
           </button>
         </div>
       </div>
+      <label className="calendar-date-picker">
+        Escolher data
+        <input type="date" value={selected ?? ""} onChange={(event) => {
+          const value = event.target.value;
+          if (!value) return;
+          onSelect(value);
+          setMonth(new Date(`${value.slice(0, 7)}-01T12:00:00`));
+        }} />
+      </label>
       <div className="calendar-grid">
         {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((x) => (
           <span key={x} className="weekday">

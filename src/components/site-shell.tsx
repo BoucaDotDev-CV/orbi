@@ -9,7 +9,7 @@ export function Header() {
       <nav aria-label="Navegação principal" className="site-nav">
         <Link href="/#produto">Produto</Link>
         <Link href="/#utilizacao">Utilização</Link>
-        <Link href="/#perguntas">Q&A</Link>
+        <Link href="/#perguntas">Perguntas e respostas</Link>
         <Link href="/planos">Planos</Link>
       </nav>
       <div className="header-actions">
@@ -29,10 +29,10 @@ export function Footer() {
     <footer className="site-footer container">
       <Brand />
       <nav aria-label="Produto">
-        <Link href="/app">App</Link>
+        <Link href="/app">Aplicação</Link>
         <Link href="/#produto">Produto</Link>
         <Link href="/#utilizacao">Utilização</Link>
-        <Link href="/#perguntas">Q&A</Link>
+        <Link href="/#perguntas">Perguntas e respostas</Link>
         <Link href="/planos">Planos</Link>
       </nav>
       <nav aria-label="Informação legal">

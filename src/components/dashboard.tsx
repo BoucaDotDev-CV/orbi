@@ -17,13 +17,15 @@ import { Calendar } from "./calendar";
 import {
   backupSchema,
   completeTask,
+  changedDetails,
+  editTask,
   defaultCategories,
   localDate,
   priorityLabels,
   sampleTasks,
   statusLabels,
   type Task,
-  type TaskInput,
+  type TaskDetails,
   type Project,
   type Backup,
 } from "@/lib/tasks";
@@ -31,7 +33,7 @@ import {
   subscribe,
   getSnapshot,
   getServerSnapshot,
-  writeGuest,
+  mutateGuest,
 } from "@/lib/guest-store";
 import {
   changeStatus,
@@ -93,11 +95,12 @@ export function Dashboard({
       return backupSchema.safeParse({});
     }
   }, [raw]);
+  const [samples] = useState(() => sampleTasks(serverToday));
   const guest: Backup = parsed?.success
     ? parsed.data
     : {
         version: 1,
-        tasks: parsed ? [] : sampleTasks(today),
+        tasks: parsed ? [] : samples,
         projects: [],
         categories: [],
       };
@@ -177,6 +180,12 @@ export function Dashboard({
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
   }, [mobileNavigation, navOpen]);
+  useEffect(() => {
+    if (cloud || raw !== null) return;
+    void mutateGuest((current) => current,
+      { version: 1, tasks: samples, projects: [], categories: [] })
+      .catch(() => { /* Keep the interface usable; writes report storage errors. */ });
+  }, [cloud, raw, samples]);
   const [pendingImport, setPendingImport] = useState<Backup | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const counts = {
@@ -213,29 +222,37 @@ export function Dashboard({
           : (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") ||
             b.created_at.localeCompare(a.created_at),
     );
+  const [resultSummary, setResultSummary] = useState("");
+  const resultCount = filtered.length;
+  const resultContext = projectId ? projects.find((p) => p.id === projectId)?.name ?? "Projeto" : viewLabels[view];
+  useEffect(() => {
+    if (view === "settings" || view === "progress") return;
+    const timer = window.setTimeout(() => setResultSummary(
+      `${resultContext}: ${resultCount} ${resultCount === 1 ? "tarefa encontrada" : "tarefas encontradas"}.` +
+      (search.trim() ? ` Pesquisa: ${search.trim()}.` : "") +
+      (filter !== "all" ? ` Estado: ${statusLabels[filter as Task["status"]]}.` : "") +
+      (category !== "all" ? ` Categoria: ${category}.` : "") +
+      (priority !== "all" ? ` Prioridade: ${priorityLabels[priority as Task["priority"]]}.` : "") +
+      (date ? ` Data: ${date}.` : ""),
+    ), 350);
+    return () => window.clearTimeout(timer);
+  }, [resultCount, resultContext, search, filter, category, priority, date, view]);
   function notify(text: string) {
     setNotice(text);
     setError("");
   }
-  function store(next: Backup) {
-    if (parsed && !parsed.success) {
-      setError(
-        "A cópia local está danificada. Exporte o armazenamento antes de o repor nas definições do navegador.",
-      );
-      return false;
-    }
+  async function store(update: (current: Backup) => Backup) {
     try {
-      writeGuest(next);
+      await mutateGuest(update, guest);
       return true;
-    } catch {
-      setError(
-        "Não foi possível guardar neste navegador. Verifique o espaço e as permissões de armazenamento.",
-      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message :
+        "Não foi possível guardar neste navegador. Verifique o espaço e as permissões de armazenamento.");
       return false;
     }
   }
   async function runCloud(
-    action: () => Promise<{ ok: boolean; error?: string }>,
+    action: () => Promise<{ ok: boolean; error?: string; message?: string }>,
     text: string,
   ) {
     let success = false;
@@ -245,7 +262,7 @@ export function Dashboard({
           const result = await action();
           if (result.ok) {
             success = true;
-            notify(text);
+            notify(result.message ?? text);
             router.refresh();
           } else setError(result.error ?? "Não foi possível guardar.");
         } catch {
@@ -259,54 +276,38 @@ export function Dashboard({
     );
     return success;
   }
-  async function save(input: TaskInput) {
+  async function save(input: TaskDetails) {
     if (cloud)
-      return runCloud(() => saveTask(input, editing?.id), "Tarefa guardada.");
-    const now = new Date().toISOString();
-    const task: Task = {
-      ...input,
-      id: editing?.id ?? crypto.randomUUID(),
-      created_at: editing?.created_at ?? now,
-      completed_at:
-        input.status === "done" ? (editing?.completed_at ?? now) : null,
-      recurrence_spawned: editing?.recurrence_spawned ?? false,
-    };
-    const next = editing
-      ? tasks.map((t) => (t.id === editing.id ? task : t))
-      : [task, ...tasks];
-    if (next.length > 500) {
-      setError(
-        "O protótipo permite até 500 tarefas. Exporte e remova as que já não precisa.",
+      return runCloud(
+        () => saveTask(editing ? changedDetails(input, editing) : input, editing?.id, editing?.revision),
+        "Tarefa guardada.",
       );
-      return false;
-    }
-    if (store({ ...workspace, tasks: next })) {
-      notify("Tarefa guardada neste navegador.");
-      return true;
-    }
-    return false;
+    const saved = await store((current) => {
+      const now = new Date().toISOString();
+      const next = editing
+        ? editTask(current.tasks, input, editing)
+        : [{ ...input, id: crypto.randomUUID(), revision: 0, status: "todo" as const,
+            created_at: now, completed_at: null, recurrence_spawned: false }, ...current.tasks];
+      if (next.length > 500) throw Error("O protótipo permite até 500 tarefas. Exporte e remova as que já não precisa.");
+      return { ...current, tasks: next };
+    });
+    if (saved) notify("Tarefa guardada neste navegador.");
+    return saved;
   }
   async function setStatus(task: Task, status: Task["status"]) {
     if (cloud) {
       await runCloud(() => changeStatus(task.id, status), "Estado atualizado.");
       return;
     }
-    const next =
-      status === "done"
-        ? completeTask(tasks, task.id)
-        : tasks.map((t) =>
-            t.id === task.id ? { ...t, status, completed_at: null } : t,
-          );
-    if (next.length > 500) {
-      setError("Exporte e remova tarefas antes de criar mais ocorrências.");
-      return;
-    }
-    if (store({ ...workspace, tasks: next }))
-      notify(
-        status === "done"
-          ? "Mais uma tarefa concluída. Bom trabalho."
-          : "Estado atualizado.",
-      );
+    if (await store((current) => {
+      if (!current.tasks.some((t) => t.id === task.id)) throw Error("A tarefa já não está disponível.");
+      const next = status === "done"
+        ? completeTask(current.tasks, task.id)
+        : current.tasks.map((t) => t.id === task.id
+          ? { ...t, status, completed_at: null, revision: t.revision + 1 } : t);
+      if (next.length > 500) throw Error("Exporte e remova tarefas antes de criar mais ocorrências.");
+      return { ...current, tasks: next };
+    })) notify(status === "done" ? "Mais uma tarefa concluída. Bom trabalho." : "Estado atualizado.");
   }
   function navigate(next: View, project: string | null = null) {
     setView(next);
@@ -363,27 +364,21 @@ export function Dashboard({
         setPendingImport(null);
       return;
     }
-    const ids = new Set(tasks.map((t) => t.id));
-    const projectIds = new Set(projects.map((p) => p.id));
-    const merged: Backup = {
-      version: 1,
-      tasks: [...tasks, ...backup.tasks.filter((t) => !ids.has(t.id))],
-      projects: [
-        ...projects,
-        ...backup.projects.filter((p) => !projectIds.has(p.id)),
-      ],
-      categories: Array.from(
-        new Set([...workspace.categories, ...backup.categories]),
-      ),
-    };
-    if (!backupSchema.safeParse(merged).success) {
-      setError(
-        "A importação ultrapassa o limite de 500 tarefas, 50 projetos ou 40 categorias.",
-      );
-      return;
-    }
-    if (store(merged)) {
-      notify("Cópia importada. Os dados existentes foram mantidos.");
+    let imported = 0;
+    let skipped = 0;
+    if (await store((current) => {
+      const ids = new Set(current.tasks.map((t) => t.id));
+      const projectIds = new Set(current.projects.map((p) => p.id));
+      const added = backup.tasks.filter((t) => !ids.has(t.id));
+      imported = added.length;
+      skipped = backup.tasks.length - imported;
+      return { version: 1,
+        tasks: [...current.tasks, ...added.map((t) => ({ ...t, revision: 0 }))],
+        projects: [...current.projects, ...backup.projects.filter((p) => !projectIds.has(p.id))],
+        categories: Array.from(new Set([...current.categories, ...backup.categories])),
+      };
+    })) {
+      notify(`Cópia importada: ${imported} tarefas importadas; ${skipped} já existentes. Os dados existentes foram mantidos.`);
       setPendingImport(null);
     }
   }
@@ -392,6 +387,7 @@ export function Dashboard({
       key={task.id}
       className={`task-row ${task.status === "done" ? "is-done" : ""}`}
     >
+      <label className="task-check">
       <input
         type="checkbox"
         checked={task.status === "done"}
@@ -401,6 +397,7 @@ export function Dashboard({
         disabled={busy}
         aria-label={`${task.status === "done" ? "Reabrir" : "Concluir"} ${task.title}`}
       />
+      </label>
       <button className="task-title" onClick={() => setEditing(task)}>
         <strong>{task.title}</strong>
         <span>
@@ -670,8 +667,11 @@ export function Dashboard({
               </button>
             </div>
           )}
-          <div className="sr-only" role="status" aria-live="polite">
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {notice}
+          </div>
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-search-status>
+            {view !== "settings" && view !== "progress" ? resultSummary : ""}
           </div>
           {notice && (
             <div className="toast">
@@ -713,7 +713,9 @@ export function Dashboard({
                 <h2>Cópias de segurança</h2>
                 <p>
                   Exporte os seus dados ou junte uma cópia de outro dispositivo.
-                  A importação mantém as tarefas existentes.
+                  A importação mantém as tarefas existentes. O formato JSON
+                  (JavaScript Object Notation, ou notação de objetos JavaScript)
+                  guarda os dados num ficheiro de texto estruturado.
                 </p>
                 <div className="button-row">
                   <button className="btn secondary" onClick={exportData}>
@@ -1098,10 +1100,10 @@ export function Dashboard({
                   )
                     setDeleting(null);
                 } else if (
-                  store({
-                    ...workspace,
-                    tasks: tasks.filter((t) => t.id !== deleting.id),
-                  })
+                  await store((current) => ({
+                    ...current,
+                    tasks: current.tasks.filter((t) => t.id !== deleting.id),
+                  }))
                 ) {
                   notify("Tarefa eliminada.");
                   setDeleting(null);
@@ -1144,28 +1146,26 @@ export function Dashboard({
                 )
                   setCreating(null);
               } else {
-                const next =
-                  creating === "project"
+                if (await store((current) => {
+                  const next = creating === "project"
                     ? {
-                        ...workspace,
+                        ...current,
                         projects: [
-                          ...projects,
+                          ...current.projects,
                           { id: crypto.randomUUID(), name },
                         ],
                       }
                     : {
-                        ...workspace,
+                        ...current,
                         categories: Array.from(
-                          new Set([...workspace.categories, name]),
+                          new Set([...current.categories, name]),
                         ),
                       };
                 if (!backupSchema.safeParse(next).success) {
-                  setError(
-                    "Atingiu o limite de projetos ou categorias do protótipo.",
-                  );
-                  return;
+                  throw Error("Atingiu o limite de projetos ou categorias do protótipo.");
                 }
-                if (store(next)) {
+                  return next;
+                })) {
                   notify(
                     creating === "project"
                       ? "Projeto criado."

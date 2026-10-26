@@ -9,3 +9,5 @@ coverage/
 .DS_Store
 supabase/.temp/
 tmp/
+test-results/
+playwright-report/

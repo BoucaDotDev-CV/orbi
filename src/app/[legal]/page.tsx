@@ -37,7 +37,7 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
     sections: [
       [
         "Os seus dados, nas suas mãos",
-        "A área «O seu espaço» permite exportar tarefas, projetos e categorias em JSON. Também pode editar e eliminar tarefas individualmente. Sem conta, a eliminação dos dados do navegador remove a cópia local.",
+        "A área «O seu espaço» permite exportar tarefas, projetos e categorias em JSON (JavaScript Object Notation, ou notação de objetos JavaScript), um formato de texto estruturado. Também pode editar e eliminar tarefas individualmente. Sem conta, a eliminação dos dados do navegador remove a cópia local.",
       ],
       [
         "Conta e pedidos relativos a dados",

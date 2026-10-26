@@ -1,13 +1,14 @@
 :root {
   --purple: #7045f6;
-  --purple-dark: #5427d0;
+  --purple-dark: #351577;
+  --action: #452095;
   --lavender: #ded6ff;
   --lime: #c5f567;
   --ink: #252037;
-  --muted: #655e73;
+  --muted: #4d435e;
   --bg: #f5f2ff;
   --line: #e8e2f7;
-  --danger: #c42021;
+  --danger: #a0181a;
   --radius: 12px;
 }
 * {
@@ -89,10 +90,10 @@ textarea {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--purple);
+  border-color: var(--action);
 }
 input[type="checkbox"] {
-  accent-color: var(--purple);
+  accent-color: var(--action);
   width: 18px;
   height: 18px;
   cursor: pointer;
@@ -109,6 +110,7 @@ label {
   font-weight: 500;
 }
 fieldset {
+  min-inline-size: 0;
   border: 0;
   padding: 0;
   margin: 0;
@@ -134,13 +136,13 @@ textarea:focus-visible {
   margin-inline: auto;
 }
 .purple {
-  color: var(--purple);
+  color: var(--action);
 }
 .eyebrow {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.11em;
-  color: var(--purple);
+  color: var(--action);
   margin: 0 0 14px;
 }
 .muted {
@@ -156,7 +158,7 @@ textarea:focus-visible {
   padding: 12px 23px;
   border: 1px solid var(--purple);
   border-radius: 7px;
-  background: var(--purple);
+  background: var(--action);
   color: #fff;
   font-weight: 600;
   font-size: 14px;
@@ -178,7 +180,7 @@ textarea:focus-visible {
 }
 .btn.secondary {
   background: transparent;
-  color: var(--purple);
+  color: var(--action);
   border-color: #bba5ff;
 }
 .btn.secondary:hover {
@@ -236,7 +238,7 @@ textarea:focus-visible {
 }
 .tabs button:hover {
   background: #ede7ff;
-  color: var(--purple);
+  color: var(--action);
 }
 .tag {
   display: inline-flex;
@@ -332,7 +334,7 @@ progress::-moz-progress-bar {
   font-size: 12px;
   line-height: 1.7;
   margin-bottom: 24px;
-  color: #5f4f84;
+  color: var(--muted);
 }
 .notice a {
   text-decoration: underline;
@@ -344,7 +346,7 @@ progress::-moz-progress-bar {
   padding: 25px;
 }
 .text-link {
-  color: var(--purple);
+  color: var(--action);
   font-size: 12px;
   border: 0;
   background: transparent;
@@ -371,7 +373,7 @@ progress::-moz-progress-bar {
 }
 .success-message {
   background: #edfadf;
-  color: #366812;
+  color: #294e0d;
 }
 .error-page {
   padding-block: 100px;
@@ -418,7 +420,7 @@ progress::-moz-progress-bar {
 /* Workspace */
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 .field-hint {
@@ -450,4 +452,16 @@ progress::-moz-progress-bar {
 }
 .workspace-content {
   min-width: 0;
+}
+
+/* Minimum hit areas apply after compact variants and responsive overrides. */
+button, summary, .btn, input:not([type="checkbox"]):not([type="hidden"]), select {
+  min-height: 44px;
+}
+button, summary, .btn { min-width: 44px; }
+.btn.small { min-height: 44px; }
+label, .form-grid > *, .task-form > * { min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
