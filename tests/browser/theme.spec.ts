@@ -5,11 +5,13 @@ const require = createRequire(import.meta.url);
 const axePath = require.resolve("axe-core/axe.min.js");
 const themeKey = "orbi:theme";
 const workspaceKey = "orbi:workspace:v1";
-const toggle = (page: Page) => page.getByRole("button", { name: "Tema escuro", exact: true });
+const toggle = (page: Page) => page.getByRole("button", { name: /^Tema (claro|escuro)$/ });
 
 async function expectTheme(page: Page, theme: "light" | "dark") {
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   await expect(toggle(page)).toHaveAttribute("aria-pressed", String(theme === "dark"));
+  await expect(toggle(page)).toHaveText(theme === "dark" ? "Tema escuro" : "Tema claro");
+  await expect(toggle(page)).toHaveAccessibleName(theme === "dark" ? "Tema escuro" : "Tema claro");
   expect(await page.locator("html").evaluate((element) => getComputedStyle(element).colorScheme)).toBe(theme);
 }
 
