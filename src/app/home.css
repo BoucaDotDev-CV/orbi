@@ -23,6 +23,7 @@
 }
 .hero-visual {
   position: relative;
+  min-width: 0;
   padding: 22px 0;
 }
 .landing-preview {
@@ -75,7 +76,7 @@
 }
 .floating-note {
   position: absolute;
-  right: -12px;
+  right: 10px;
   bottom: -30px;
   border: 1px solid var(--line);
   background: var(--surface);
