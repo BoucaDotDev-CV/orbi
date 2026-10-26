@@ -103,6 +103,15 @@ export const backupSchema = z
     }
   });
 export type Backup = z.infer<typeof backupSchema>;
+export function deleteCategoryFromBackup(backup: Backup, name: string): Backup {
+  if (defaultCategories.includes(name))
+    throw Error("As categorias base não podem ser eliminadas.");
+  if (backup.tasks.some((task) => task.category === name))
+    throw Error("Esta categoria tem tarefas associadas. Mude a categoria dessas tarefas ou elimine-as antes de continuar.");
+  if (!backup.categories.includes(name))
+    throw Error("A categoria já não está disponível.");
+  return { ...backup, categories: backup.categories.filter((category) => category !== name) };
+}
 export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }

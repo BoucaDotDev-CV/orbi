@@ -22,6 +22,7 @@ import {
   changedDetails,
   editTask,
   defaultCategories,
+  deleteCategoryFromBackup,
   localDate,
   priorityLabels,
   sampleTasks,
@@ -42,6 +43,7 @@ import {
   createCategory,
   createProject,
   deleteTask,
+  deleteCategory,
   importBackup,
   saveTask,
 } from "@/app/app/actions";
@@ -132,6 +134,9 @@ export function Dashboard({
   const [date, setDate] = useState<string | null>(null);
   const [editing, setEditing] = useState<Task | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<Task | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
+  const [categoryBusy, setCategoryBusy] = useState(false);
+  const createCategoryButton = useRef<HTMLButtonElement>(null);
   const [creating, setCreating] = useState<"project" | "category" | null>(null);
   const [newName, setNewName] = useState("");
   const [notice, setNotice] = useState("");
@@ -295,6 +300,22 @@ export function Dashboard({
     });
     if (saved) notify("Tarefa guardada neste navegador.");
     return saved;
+  }
+  async function removeCategory(name: string) {
+    if (categoryBusy) return;
+    setCategoryBusy(true);
+    try {
+      const saved = cloud
+        ? await runCloud(() => deleteCategory(name), "Categoria eliminada.")
+        : await store((current) => deleteCategoryFromBackup(current, name));
+      if (!saved) return;
+      if (!cloud) notify("Categoria eliminada.");
+      if (category === name) setCategory("all");
+      setDeletingCategory(null);
+      requestAnimationFrame(() => createCategoryButton.current?.focus());
+    } finally {
+      setCategoryBusy(false);
+    }
   }
   async function setStatus(task: Task, status: Task["status"]) {
     if (cloud) {
@@ -749,15 +770,46 @@ export function Dashboard({
               </article>
               <article className="panel">
                 <h2>Categorias personalizadas</h2>
-                <p>Organize as tarefas à sua maneira.</p>
-                <div className="category-chips">
-                  {categories.map((c) => (
+                <p>Só pode eliminar categorias sem tarefas associadas. As tarefas concluídas também contam.</p>
+                <div className="category-chips" role="group" aria-label="Categorias base">
+                  {defaultCategories.map((c) => (
                     <span className="tag personal" key={c}>
                       {c}
                     </span>
                   ))}
                 </div>
+                <p className="muted">As categorias base são fixas.</p>
+                <ul className="category-list" aria-label="Categorias personalizadas">
+                  {categories.filter((name) => !defaultCategories.includes(name)).map((name, index) => {
+                    const count = tasks.filter((task) => task.category === name).length;
+                    return (
+                      <li key={name}>
+                        <div>
+                          <strong>{name}</strong>
+                          <span id={`category-usage-${index}`}>
+                            {count} {count === 1 ? "tarefa associada" : "tarefas associadas"}
+                            {count > 0 ? " · Não pode ser eliminada" : ""}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="icon-button delete-category"
+                          aria-label={`Eliminar categoria ${name}`}
+                          aria-describedby={`category-usage-${index}`}
+                          disabled={busy || categoryBusy || count > 0 || (cloud && !!initial.error)}
+                          onClick={() => { setError(""); setDeletingCategory(name); }}
+                        >
+                          <Icon name="trash" size={18} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!categories.some((name) => !defaultCategories.includes(name)) && (
+                  <p>Ainda não tem categorias personalizadas.</p>
+                )}
                 <button
+                  ref={createCategoryButton}
                   className="btn secondary"
                   onClick={() => {
                     setCreating("category");
@@ -1100,6 +1152,27 @@ export function Dashboard({
               }}
             >
               Eliminar tarefa
+            </button>
+          </div>
+        </Modal>
+      )}
+      {deletingCategory && (
+        <Modal title="Eliminar esta categoria?" onClose={() => setDeletingCategory(null)}>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <p>«{deletingCategory}» será eliminada. Esta ação não pode ser desfeita.</p>
+          {!error && tasks.some((task) => task.category === deletingCategory) && (
+            <p className="error-message" role="alert">Esta categoria tem tarefas associadas e não pode ser eliminada.</p>
+          )}
+          <div className="modal-actions">
+            <button className="btn secondary" disabled={categoryBusy} onClick={() => setDeletingCategory(null)} data-initial-focus>
+              Manter categoria
+            </button>
+            <button
+              className="btn danger"
+              disabled={busy || categoryBusy || tasks.some((task) => task.category === deletingCategory)}
+              onClick={() => removeCategory(deletingCategory)}
+            >
+              {categoryBusy ? "A eliminar…" : "Eliminar categoria"}
             </button>
           </div>
         </Modal>

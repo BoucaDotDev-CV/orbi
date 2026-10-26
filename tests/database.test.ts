@@ -6,7 +6,7 @@ const userA = "11111111-1111-4111-8111-111111111111";
 const userB = "22222222-2222-4222-8222-222222222222";
 const project = "33333333-3333-4333-8333-333333333333";
 const taskId = "44444444-4444-4444-8444-444444444444";
-test("migration: grants, RLS, ownership, recurrence and atomic import", async () => {
+async function createDatabase() {
   const db = new PGlite();
   try {
     await db.exec(
@@ -16,6 +16,15 @@ test("migration: grants, RLS, ownership, recurrence and atomic import", async ()
     for (const name of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
       await db.exec(await readFile(new URL(name, migrations), "utf8"));
     }
+    return db;
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
+}
+test("migration: grants, RLS, ownership, recurrence and atomic import", async () => {
+  const db = await createDatabase();
+  try {
     await db.exec(
       `set role authenticated;select set_config('request.jwt.claim.sub','${userA}',false);insert into public.orbi_projects(id,user_id,name) values('${project}','${userA}','Projeto A');insert into public.orbi_tasks(id,user_id,title,project_id,recurrence,due_date) values('${taskId}','${userA}','Tarefa A','${project}','weekly','2026-10-23');`,
     );
@@ -155,6 +164,57 @@ test("migration: grants, RLS, ownership, recurrence and atomic import", async ()
       db.query("select public.orbi_complete_task($1)", [taskId]),
       /permission denied/,
     );
+  } finally {
+    await db.close();
+  }
+});
+
+test("category deletion is enforced by RPC and direct DELETE, with ownership and cascade safety", async () => {
+  const db = await createDatabase();
+  try {
+    await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${userA}',false);`);
+    await db.query("insert into public.orbi_categories(user_id,name) values(auth.uid(),'Saúde'),(auth.uid(),'Lazer'),(auth.uid(),'Pessoal')");
+    const deleted = await db.query<{ deleted: boolean }>("select public.orbi_delete_category('Lazer') as deleted");
+    assert.equal(deleted.rows[0].deleted, true);
+    await assert.rejects(db.query("select public.orbi_delete_category('Lazer')"), /Category unavailable/);
+    await assert.rejects(db.query("select public.orbi_delete_category('Pessoal')"), /Invalid custom category/);
+    await assert.rejects(db.query("delete from public.orbi_categories where name='Pessoal'"), /Built-in category/);
+    await assert.rejects(db.query("select public.orbi_delete_category(null)"), /Invalid custom category/);
+    for (const status of ["todo", "doing", "done"]) {
+      const completed = status === "done" ? "now()" : "null";
+      await db.exec(`insert into public.orbi_tasks(user_id,title,category,status,completed_at) values(auth.uid(),'Consulta','Saúde','${status}',${completed})`);
+      await assert.rejects(db.query("select public.orbi_delete_category('Saúde')"), /Category has tasks/);
+      await assert.rejects(db.query("delete from public.orbi_categories where name='Saúde'"), /Category has tasks/);
+      assert.equal((await db.query("select name from public.orbi_categories where name='Saúde'")).rows.length, 1);
+      await db.query("update public.orbi_tasks set category='Pessoal' where category='Saúde'");
+    }
+    // An empty category can be removed after its last task is reassigned.
+    await db.query("select public.orbi_delete_category('Saúde')");
+    await db.exec(`select set_config('request.jwt.claim.sub','${userB}',false);`);
+    await db.query("insert into public.orbi_categories(user_id,name) values(auth.uid(),'Saúde'),(auth.uid(),'Só B')");
+    await db.query("insert into public.orbi_tasks(user_id,title,category) values(auth.uid(),'Tarefa de B','Saúde')");
+    await db.exec(`select set_config('request.jwt.claim.sub','${userA}',false);`);
+    await assert.rejects(db.query("select public.orbi_delete_category('Só B')"), /Category unavailable/);
+    assert.equal((await db.query("delete from public.orbi_categories where name='Só B' returning name")).rows.length, 0);
+    await db.query("insert into public.orbi_categories(user_id,name) values(auth.uid(),'Saúde')");
+    await db.query("select public.orbi_delete_category('Saúde')");
+    // Functions remain invoker-only with a fixed search path and restricted access.
+    const functions = await db.query<{ prosecdef: boolean; proconfig: string[]; can_call: boolean }>(
+      "select prosecdef,proconfig,has_function_privilege('anon',oid,'EXECUTE') as can_call from pg_proc where proname in ('orbi_delete_category','orbi_lock_category_changes','orbi_guard_category_delete')",
+    );
+    assert.equal(functions.rows.length, 3);
+    for (const fn of functions.rows) {
+      assert.equal(fn.prosecdef, false);
+      assert.ok(fn.proconfig.some((item) => item.startsWith("search_path=")));
+      assert.equal(fn.can_call, false);
+    }
+    // Guards must not prevent removal of an auth user and their own data.
+    await db.exec(`reset role;delete from auth.users where id='${userA}';`);
+    assert.equal((await db.query("select id from public.orbi_categories where user_id=$1", [userA])).rows.length, 0);
+    assert.equal((await db.query("select id from public.orbi_tasks where user_id=$1", [userA])).rows.length, 0);
+    assert.equal((await db.query("select id from public.orbi_categories where user_id=$1", [userB])).rows.length, 2);
+    await db.exec("set role anon;");
+    await assert.rejects(db.query("select public.orbi_delete_category('Saúde')"), /permission denied/);
   } finally {
     await db.close();
   }

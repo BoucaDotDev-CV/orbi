@@ -23,6 +23,7 @@ Abra `http://localhost:3000`. Sem configuração Supabase, o modo local já func
 - Criar, editar, eliminar e concluir tarefas; notas, categorias, prioridades e prazos.
 - Pesquisa, filtros, ordenação, vista do dia, calendário mensal e quadro por estado.
 - Projetos pessoais, categorias personalizadas, checklists e recorrência diária/semanal ao concluir.
+- Eliminar categorias personalizadas sem tarefas associadas; categorias usadas e categorias base ficam protegidas.
 - Indicadores de progresso, exportação e importação JSON com validação e preservação dos dados existentes.
 - Modo local sem conta; registo, login, confirmação por email, recuperação de palavra-passe e logout preparados para Supabase.
 - Separação entre dados locais e dados da conta. Após entrar, pode importar explicitamente a cópia do navegador em «O seu espaço».
@@ -34,6 +35,8 @@ Abra `http://localhost:3000`. Sem configuração Supabase, o modo local já func
 Use a instância própria, não um projeto Supabase Cloud.
 
 1. Execute **uma vez**, no SQL Editor da sua instância, o conteúdo de `supabase/migrations/20261023145020_initial_orbi.sql`. Este ficheiro cria apenas objetos `orbi_*` em `public`; não altera serviços nem configurações globais. Não volte a executar a migração inicial numa base já instalada. Depois, aplique uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql`, tanto nas instalações novas como nas já existentes, **antes de publicar esta versão da aplicação**. A atualização acrescenta revisões às tarefas e remapeamento de IDs na importação; preserva os dados e as políticas RLS.
+   Para a eliminação de categorias, aplique também `supabase/migrations/20261026122006_category_deletion_guard.sql`, depois das duas migrações anteriores e antes de publicar o frontend. Impede eliminar categorias com tarefas, incluindo concluídas. A migração não é aplicada automaticamente pela aplicação.
+
 2. Preencha `.env.local`:
 
 ```dotenv
