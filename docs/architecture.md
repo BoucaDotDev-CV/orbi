@@ -61,3 +61,13 @@ No modo visitante, todos os escritores, incluindo a inicialização dos exemplos
 A RPC de importação serializa por conta, mantém `SECURITY INVOKER`, ownership e RLS e executa numa transação. Reconhece IDs pertencentes à conta ou `import_source_id` já importados. Para novos itens, gera IDs aleatórios e guarda a relação com a origem por conta, remapeando as referências a projetos. Reimportar a mesma cópia, ou uma exportação dos IDs de destino, não duplica os itens. Os resultados incluem contagens de tarefas, projetos e categorias importados/ignorados. Uma falha de validação ou quota reverte a operação.
 
 A nova migração deve preceder o deployment do frontend. A validação local está em `docs/issue-fixes-20261026.md`.
+
+## Eliminação de categorias
+
+As categorias base (Trabalho, Estudos e Pessoal) são fixas. Uma categoria personalizada só pode ser eliminada quando nenhuma tarefa da mesma conta a usa, incluindo tarefas concluídas. O modo visitante verifica a cópia mais recente dentro do Web Lock; uma falha preserva os dados. A interface mostra a contagem, desativa a eliminação em categorias usadas e pede confirmação para as restantes.
+
+Nas contas, a Server Action valida o nome e a sessão e chama `orbi_delete_category`, com `SECURITY INVOKER`, ownership e RLS. Um trigger também protege o DELETE direto à tabela. Triggers por statement nas atribuições de categoria e na eliminação adquirem o mesmo advisory lock por conta usado nas quotas, importação e recorrência, antes dos locks de linhas. A verificação inclui todas as tarefas, independentemente dos filtros da interface. A cascata existente de eliminação de utilizadores mantém-se funcional.
+
+Aplique `supabase/migrations/20261026122006_category_deletion_guard.sql` depois das duas migrações anteriores e antes de publicar o frontend. Sem a nova RPC, a eliminação na conta falha sem apagar dados. Os testes de SQL usam PGlite; não confirmam a instalação na instância self-hosted nem exercitam sessões simultâneas num servidor remoto.
+
+Referências consultadas: [RLS em Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security), [triggers PostgreSQL](https://www.postgresql.org/docs/current/trigger-definition.html) e [changelog Supabase](https://supabase.com/changelog.md). A alteração não atualiza serviços, versões ou configuração da instância.

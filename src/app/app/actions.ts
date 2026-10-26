@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { backupSchema, taskDetails, taskPatch } from "@/lib/tasks";
+import { backupSchema, defaultCategories, taskDetails, taskPatch } from "@/lib/tasks";
 async function session() {
   const client = await createClient();
   if (!client) throw Error("A sincronização ainda não está configurada.");
@@ -119,6 +119,23 @@ export async function createCategory(name: string) {
     return { ok: true };
   } catch (e) {
     return { ok: false, error: message(e) };
+  }
+}
+export async function deleteCategory(name: string) {
+  try {
+    const title = z.string().trim().min(1).max(40).parse(name);
+    if (defaultCategories.includes(title))
+      throw Error("As categorias base não podem ser eliminadas.");
+    const { client } = await session();
+    const { data, error } = await client.rpc("orbi_delete_category", { category_name: title });
+    if (error?.code === "23503")
+      throw Error("Esta categoria tem tarefas associadas. Mude a categoria dessas tarefas ou elimine-as antes de continuar.");
+    if (error?.code === "P0002") throw Error("A categoria já não está disponível.");
+    if (error || data !== true) throw Error("Não foi possível eliminar a categoria. Tente novamente.");
+    revalidatePath("/app");
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof z.ZodError ? "Escolha uma categoria válida." : message(e) };
   }
 }
 export async function importBackup(raw: unknown) {

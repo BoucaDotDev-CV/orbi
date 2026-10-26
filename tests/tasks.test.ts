@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   backupSchema,
   completeTask,
+  deleteCategoryFromBackup,
   editTask,
   changedDetails,
   taskDetails,
@@ -104,4 +105,21 @@ test("new sample workspaces have unique task IDs and old backups default revisio
   delete legacy.revision;
   const parsed = backupSchema.parse({ version: 1, tasks: [legacy], projects: [], categories: [] });
   assert.equal(parsed.tasks[0].revision, 0);
+});
+
+test("category deletion only removes unused custom categories and preserves workspace data", () => {
+  const tasks = sampleTasks("2026-10-26");
+  const backup = { version: 1 as const, tasks, projects: [], categories: ["Saúde", "Lazer"] };
+  const deleted = deleteCategoryFromBackup(backup, "Saúde");
+  assert.deepEqual(deleted.categories, ["Lazer"]);
+  assert.equal(deleted.tasks, backup.tasks);
+  assert.equal(deleted.projects, backup.projects);
+  assert.deepEqual(backup.categories, ["Saúde", "Lazer"]);
+  assert.throws(() => deleteCategoryFromBackup(backup, "Pessoal"), /categorias base/);
+  assert.throws(() => deleteCategoryFromBackup(backup, "Ausente"), /não está disponível/);
+  for (const status of ["todo", "doing", "done"] as const) {
+    const used = { ...backup, tasks: [{ ...tasks[0], category: "Saúde", status }] };
+    assert.throws(() => deleteCategoryFromBackup(used, "Saúde"), /tarefas associadas/);
+    assert.deepEqual(used.categories, ["Saúde", "Lazer"]);
+  }
 });
