@@ -697,6 +697,65 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
 }
+.kanban-help {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 15px;
+}
+.kanban-card {
+  position: relative;
+  cursor: grab;
+  user-select: none;
+}
+.kanban-card.is-dragging {
+  opacity: 0.5;
+  outline: 2px dashed var(--purple, #7045f6);
+  outline-offset: 2px;
+  border-radius: 7px;
+}
+.kanban-column.is-drop-target {
+  background: #ded6ff;
+  outline: 3px solid #7045f6;
+  outline-offset: -3px;
+}
+.kanban-drag-handle {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #625775;
+  cursor: grab;
+  touch-action: none;
+}
+.kanban-drag-handle:active {
+  cursor: grabbing;
+}
+.kanban-drag-handle:disabled {
+  cursor: wait;
+}
+.kanban-column .kanban-card .task-title {
+  padding-right: 32px;
+}
+.kanban-drag-preview {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  transform: translate(12px, 12px);
+  max-width: min(260px, 65vw);
+  padding: 12px 16px;
+  border: 2px solid #7045f6;
+  border-radius: 7px;
+  background: white;
+  color: #252037;
+  box-shadow: 0 6px 24px #25203726;
+  overflow-wrap: anywhere;
+}
 .kanban-column {
   background: #ece7f7;
   border-radius: 10px;

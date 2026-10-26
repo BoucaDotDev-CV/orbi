@@ -14,6 +14,7 @@ import { Icon } from "./icon";
 import { Modal } from "./modal";
 import { TaskEditor } from "./task-editor";
 import { Calendar } from "./calendar";
+import { TaskBoard } from "./task-board";
 import {
   backupSchema,
   completeTask,
@@ -989,23 +990,7 @@ export function Dashboard({
                   </div>
                 )}
                 {view === "kanban" ? (
-                  <div className="kanban-grid">
-                    {Object.entries(statusLabels).map(([key, label]) => (
-                      <section className="kanban-column" key={key}>
-                        <h2>
-                          <span className={`status-indicator ${key}`} />
-                          {label}
-                          <span>
-                            {filtered.filter((t) => t.status === key).length}
-                          </span>
-                        </h2>
-                        {filtered.filter((t) => t.status === key).map(taskRow)}
-                        {!filtered.some((t) => t.status === key) && (
-                          <p className="muted">Sem tarefas por aqui.</p>
-                        )}
-                      </section>
-                    ))}
-                  </div>
+                  <TaskBoard tasks={filtered} busy={busy} onMove={setStatus} renderTask={taskRow} />
                 ) : (
                   <div className="task-list panel">
                     {filtered.length ? (
