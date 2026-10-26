@@ -1,8 +1,10 @@
 # Emails de confirmação e recuperação
 
-Os templates de autenticação da Orbi estão em `public/emails/confirmation.html` e `public/emails/recovery.html`. O logótipo PNG é derivado do componente de marca existente e da fonte local Outfit, a 2×, para manter a identidade mesmo nos clientes de email que usam fontes de sistema.
+Os templates de autenticação da Orbi estão em `public/emails/confirmation.html.txt` e `public/emails/recovery.html.txt`. O logótipo PNG é derivado do componente de marca existente e da fonte local Outfit, a 2×, para manter a identidade mesmo nos clientes de email que usam fontes de sistema.
 
 A composição usa fundo `#F5F2FF`, superfície lavanda `#DED6FF`, acento lima `#C5F567`, texto `#252037`/`#4D435E` e botão `#452095`, como a aplicação. O layout usa tabelas de apresentação e estilos inline; media queries reduzem os espaçamentos em ecrãs estreitos. Não depende de JavaScript, SVG ou fontes remotas para apresentar a mensagem ou a ação.
+
+Os ficheiros terminam em `.html.txt` para serem servidos como `text/plain`. O corpo continua a ser um template HTML Go válido: Auth lê e renderiza o corpo, sem depender do MIME. Isto evita que o proxy acrescente scripts de desafio a uma resposta HTML. As imagens mantêm o MIME `image/png`.
 
 ## Supabase self-hosted / Coolify
 
@@ -10,8 +12,8 @@ Na configuração do serviço Supabase no Coolify, definir:
 
 | Variável do serviço | Valor |
 |---|---|
-| `MAILER_TEMPLATES_CONFIRMATION` | `https://orbi.phire.fyi/emails/confirmation.html` |
-| `MAILER_TEMPLATES_RECOVERY` | `https://orbi.phire.fyi/emails/recovery.html` |
+| `MAILER_TEMPLATES_CONFIRMATION` | `https://orbi.phire.fyi/emails/confirmation.html.txt` |
+| `MAILER_TEMPLATES_RECOVERY` | `https://orbi.phire.fyi/emails/recovery.html.txt` |
 | `MAILER_SUBJECTS_CONFIRMATION` | `Confirme o seu email · Orbi` |
 | `MAILER_SUBJECTS_RECOVERY` | `Recupere o acesso à sua Orbi` |
 
