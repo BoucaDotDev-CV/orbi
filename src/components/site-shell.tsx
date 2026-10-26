@@ -2,6 +2,7 @@ import Link from "next/link";
 import "@/app/site.css";
 import { Brand } from "./brand";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeToggle } from "./theme-toggle";
 export function Header() {
   return (
     <header className="site-header container">
@@ -20,6 +21,7 @@ export function Header() {
           Entrar
         </Link>
       </div>
+      <ThemeToggle />
       <MobileMenu />
     </header>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { themeScript } from "@/lib/theme";
 
 const outfit = localFont({
   src: "../../public/fonts/outfit.woff2",
@@ -27,7 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-PT" className={`${outfit.variable} ${dmSans.variable}`}>
+    <html lang="pt-PT" className={`${outfit.variable} ${dmSans.variable}`} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script id="orbi-theme" dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#conteudo">
           Saltar para o conteúdo

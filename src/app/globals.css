@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --purple: #7045f6;
   --purple-dark: #351577;
   --action: #452095;
@@ -9,7 +10,63 @@
   --bg: #f5f2ff;
   --line: #e8e2f7;
   --danger: #a0181a;
+  --danger-bg: #a0181a;
+  --danger-hover: #8c1717;
+  --surface: #fff;
+  --surface-raised: #fdfcff;
+  --surface-soft: #faf8ff;
+  --surface-active: #f0eaff;
+  --surface-hover: #ede7fc;
+  --header-bg: #ffffff40;
+  --board-bg: #ece7f7;
+  --control-border: #8a809d;
+  --secondary-border: #bba5ff;
+  --button-bg: #452095;
+  --button-hover: #351577;
+  --on-lime: #252037;
+  --inverse-bg: #252037;
+  --tag-work: #e0ebff;
+  --tag-study: #ecf9df;
+  --tag-personal: #f2e7fa;
+  --tag-high: #ffe0e4;
+  --tag-medium: #fff1cb;
+  --tag-low: #eaf9d7;
+  --error-bg: #fff0f0;
+  --error-ink: #9e2020;
+  --success-bg: #edfadf;
+  --success-ink: #294e0d;
   --radius: 12px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --purple: #bba5ff;
+  --purple-dark: #e0d4ff;
+  --action: #d5c5ff;
+  --lavender: #39304f;
+  --ink: #f5f2ff;
+  --muted: #c8bfd9;
+  --bg: #15111e;
+  --line: #443b54;
+  --danger: #ffb4bd;
+  --surface: #211b2d;
+  --surface-raised: #1c1726;
+  --surface-soft: #282132;
+  --surface-active: #3c3154;
+  --surface-hover: #342a45;
+  --header-bg: #1c1726;
+  --board-bg: #1c1726;
+  --control-border: #9c8eaf;
+  --secondary-border: #a28acb;
+  --tag-work: #253653;
+  --tag-study: #2b3c26;
+  --tag-personal: #3d2b4c;
+  --tag-high: #4b2634;
+  --tag-medium: #443619;
+  --tag-low: #2d3c22;
+  --error-bg: #40212b;
+  --error-ink: #ffc1c9;
+  --success-bg: #24351e;
+  --success-ink: #d0f2b9;
 }
 * {
   box-sizing: border-box;
@@ -79,9 +136,9 @@ button {
 input,
 select,
 textarea {
-  background: white;
+  background: var(--surface);
   color: var(--ink);
-  border: 1px solid #8a809d;
+  border: 1px solid var(--control-border);
   border-radius: 7px;
   padding: 11px 12px;
   min-width: 0;
@@ -158,7 +215,7 @@ textarea:focus-visible {
   padding: 12px 23px;
   border: 1px solid var(--purple);
   border-radius: 7px;
-  background: var(--action);
+  background: var(--button-bg);
   color: #fff;
   font-weight: 600;
   font-size: 14px;
@@ -167,8 +224,8 @@ textarea:focus-visible {
     transform 0.15s;
 }
 .btn:hover {
-  background: var(--purple-dark);
-  border-color: var(--purple-dark);
+  background: var(--button-hover);
+  border-color: var(--button-hover);
 }
 .btn:active {
   transform: translateY(1px);
@@ -181,17 +238,47 @@ textarea:focus-visible {
 .btn.secondary {
   background: transparent;
   color: var(--action);
-  border-color: #bba5ff;
+  border-color: var(--secondary-border);
 }
 .btn.secondary:hover {
-  background: #e9e1ff;
+  background: var(--surface-hover);
+}
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.theme-toggle:hover {
+  background: var(--surface-hover);
+}
+.theme-toggle[aria-pressed="true"] {
+  background: var(--lavender);
+  border-color: var(--purple);
+}
+@media (max-width: 1100px) {
+  .theme-toggle {
+    width: 44px;
+    padding: 8px;
+  }
+  .theme-toggle > span {
+    display: none;
+  }
 }
 .btn.danger {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
 }
 .btn.danger:hover {
-  background: #8c1717;
+  background: var(--danger-hover);
 }
 .brand {
   display: inline-flex;
@@ -208,7 +295,7 @@ textarea:focus-visible {
   width: 25px;
   height: 25px;
   border-radius: 7px;
-  background: var(--purple);
+  background: #7045f6;
   padding: 4px;
 }
 .brand-mark > span {
@@ -237,7 +324,7 @@ textarea:focus-visible {
   font-weight: 600;
 }
 .tabs button:hover {
-  background: #ede7ff;
+  background: var(--surface-hover);
   color: var(--action);
 }
 .tag {
@@ -253,22 +340,22 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 .tag.work {
-  background: #e0ebff;
+  background: var(--tag-work);
 }
 .tag.study {
-  background: #ecf9df;
+  background: var(--tag-study);
 }
 .tag.personal {
-  background: #f2e7fa;
+  background: var(--tag-personal);
 }
 .tag.high {
-  background: #ffe0e4;
+  background: var(--tag-high);
 }
 .tag.medium {
-  background: #fff1cb;
+  background: var(--tag-medium);
 }
 .tag.low {
-  background: #eaf9d7;
+  background: var(--tag-low);
 }
 .tag i,
 .priority-dot {
@@ -327,8 +414,8 @@ progress::-moz-progress-bar {
   flex-shrink: 0;
 }
 .notice {
-  background: #eee8ff;
-  border: 1px solid #e3d9ff;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
   padding: 13px 16px;
   border-radius: 8px;
   font-size: 12px;
@@ -340,8 +427,8 @@ progress::-moz-progress-bar {
   text-decoration: underline;
 }
 .panel {
-  background: white;
-  border: 1px solid #ece6f5;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 25px;
 }
@@ -364,16 +451,16 @@ progress::-moz-progress-bar {
   font-size: 13px;
   padding: 14px 16px;
   border-radius: 7px;
-  background: #fff0f0;
-  color: #9e2020;
+  background: var(--error-bg);
+  color: var(--error-ink);
   margin-bottom: 20px;
 }
 .error-message > .text-link {
   margin-left: 15px;
 }
 .success-message {
-  background: #edfadf;
-  color: #294e0d;
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .error-page {
   padding-block: 100px;
@@ -398,7 +485,7 @@ progress::-moz-progress-bar {
   top: -60px;
   left: 20px;
   z-index: 200;
-  background: var(--ink);
+  background: var(--inverse-bg);
   color: white;
   padding: 10px 20px;
   border-radius: 5px;

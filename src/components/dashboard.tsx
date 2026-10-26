@@ -15,6 +15,7 @@ import { Modal } from "./modal";
 import { TaskEditor } from "./task-editor";
 import { Calendar } from "./calendar";
 import { TaskBoard } from "./task-board";
+import { ThemeToggle } from "./theme-toggle";
 import {
   backupSchema,
   completeTask,
@@ -607,9 +608,12 @@ export function Dashboard({
                 : viewLabels[view]}
             </strong>
           </div>
-          <div className="sync-state">
-            <span className="status-dot" />
-            {cloud ? "Sincronização ativa" : "Guardado no navegador"}
+          <div className="workspace-header-actions">
+            <div className="sync-state">
+              <span className="status-dot" />
+              {cloud ? "Sincronização ativa" : "Guardado no navegador"}
+            </div>
+            <ThemeToggle />
           </div>
         </header>
         <main id="conteudo" className="dashboard-main">

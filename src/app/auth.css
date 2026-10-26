@@ -27,7 +27,7 @@
   align-items: center;
   gap: 15px;
   transform: rotate(-5deg);
-  background: white;
+  background: var(--surface);
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 5px 25px #7045f60a;
@@ -35,6 +35,7 @@
 }
 .auth-art > div > svg {
   background: var(--lime);
+  color: var(--on-lime);
   border-radius: 50%;
   padding: 6px;
   width: 40px;
@@ -44,7 +45,7 @@
   position: absolute;
   width: 240px;
   height: 110px;
-  border: 1px solid #c9b9ff;
+  border: 1px solid var(--lavender);
   border-radius: 50%;
   transform: rotate(-23deg);
 }

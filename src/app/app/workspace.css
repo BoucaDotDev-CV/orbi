@@ -5,7 +5,7 @@
   grid-template-columns: 248px minmax(0, 1fr);
 }
 .sidebar {
-  background: #fdfcff;
+  background: var(--surface-raised);
   border-right: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -52,16 +52,16 @@
   min-height: 43px;
 }
 .sidebar nav > button.active {
-  background: #eae3ff;
+  background: var(--surface-active);
   color: var(--purple-dark);
   font-weight: 600;
 }
 .sidebar nav > button:hover {
-  background: #f2edff;
+  background: var(--surface-hover);
 }
 .nav-count {
   margin-left: auto;
-  background: white;
+  background: var(--surface);
   color: var(--action);
   border-radius: 4px;
   min-width: 22px;
@@ -132,7 +132,7 @@
 }
 .settings-link:hover,
 .settings-link.active {
-  background: #f0eaff;
+  background: var(--surface-active);
 }
 .avatar {
   width: 34px;
@@ -160,7 +160,7 @@
   justify-content: space-between;
   padding: 0 42px;
   gap: 15px;
-  background: #ffffff40;
+  background: var(--header-bg);
 }
 .breadcrumb {
   display: flex;
@@ -179,6 +179,12 @@
   align-items: center;
   gap: 7px;
   color: var(--muted);
+}
+.workspace-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
 }
 .dashboard-main {
   max-width: 1370px;
@@ -250,7 +256,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1edff;
+  background: var(--surface-soft);
   border: 7px solid var(--lavender);
   border-radius: 50%;
   font-family: Outfit, sans-serif;
@@ -267,6 +273,7 @@
 }
 .focus-note {
   background: var(--lime);
+  color: var(--on-lime);
   border-radius: 12px;
   padding: 23px 25px;
 }
@@ -304,11 +311,11 @@
   flex-direction: row;
   gap: 8px;
   align-items: center;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 0 10px;
-  color: #a79cb9;
+  color: var(--muted);
 }
 .search-field input {
   border: 0;
@@ -326,7 +333,7 @@
   background: transparent;
   font-size: 10px;
   padding: 7px 24px 7px 9px;
-  border-color: #8a809d;
+  border-color: var(--control-border);
 }
 .filter-row > span {
   margin-left: auto;
@@ -342,7 +349,7 @@
   align-items: center;
   gap: 14px;
   min-height: 77px;
-  border-bottom: 1px solid #eee9f7;
+  border-bottom: 1px solid var(--line);
 }
 .task-row:last-child {
   border-bottom: none;
@@ -398,7 +405,7 @@
   font-size: 10px;
   border-color: var(--line);
   padding: 6px 17px 6px 8px;
-  background: #faf8ff;
+  background: var(--surface-soft);
   width: 95px;
 }
 .icon-button {
@@ -415,7 +422,7 @@
   flex-shrink: 0;
 }
 .icon-button:hover {
-  background: #ede7fc;
+  background: var(--surface-hover);
   color: var(--action);
 }
 .delete-task {
@@ -423,7 +430,7 @@
 }
 .delete-task:hover {
   color: var(--danger);
-  background: #ffeded;
+  background: var(--error-bg);
 }
 .overdue-text {
   color: var(--danger);
@@ -480,7 +487,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--ink);
+  background: var(--inverse-bg);
   color: white;
   border-radius: 8px;
   padding: 11px 12px 11px 16px;
@@ -500,10 +507,11 @@
 }
 .modal {
   padding: 28px;
-  border: 1px solid #e9e1fa;
+  border: 1px solid var(--line);
   border-radius: 15px;
   max-height: calc(100dvh - 40px);
   width: min(560px, calc(100vw - 32px));
+  background: var(--surface);
   color: var(--ink);
   box-shadow: 0 20px 100px #25203722;
   overflow-y: auto;
@@ -618,14 +626,14 @@
 }
 .weekday {
   text-align: center;
-  background: white;
+  background: var(--surface);
   font-size: 10px;
   padding: 9px;
   color: var(--muted);
 }
 .calendar-day {
   border: 0;
-  background: white;
+  background: var(--surface);
   text-align: left;
   min-height: 96px;
   padding: 9px;
@@ -644,18 +652,18 @@
   border-radius: 5px;
 }
 .calendar-day:hover {
-  background: #f8f5ff;
+  background: var(--surface-hover);
 }
 .calendar-day.outside {
   color: var(--muted);
-  background: #fcfbfe;
+  background: var(--surface-soft);
 }
 .calendar-day.is-today > span {
-  background: var(--action);
+  background: var(--button-bg);
   color: white;
 }
 .calendar-day.selected {
-  background: #f0eaff;
+  background: var(--surface-active);
   box-shadow: inset 0 0 0 2px var(--purple);
 }
 .day-dots {
@@ -679,9 +687,9 @@
   color: var(--action);
 }
 .day-titles .completed {
-  color: #334916;
+  color: var(--success-ink);
   text-decoration: line-through;
-  background: #f0f7e8;
+  background: var(--success-bg);
 }
 .calendar-list-heading {
   display: flex;
@@ -714,8 +722,8 @@
   border-radius: 7px;
 }
 .kanban-column.is-drop-target {
-  background: #ded6ff;
-  outline: 3px solid #7045f6;
+  background: var(--lavender);
+  outline: 3px solid var(--purple);
   outline-offset: -3px;
 }
 .kanban-drag-handle {
@@ -729,7 +737,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #625775;
+  color: var(--muted);
   cursor: grab;
   touch-action: none;
 }
@@ -749,15 +757,15 @@
   transform: translate(12px, 12px);
   max-width: min(260px, 65vw);
   padding: 12px 16px;
-  border: 2px solid #7045f6;
+  border: 2px solid var(--purple);
   border-radius: 7px;
-  background: white;
-  color: #252037;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 6px 24px #25203726;
   overflow-wrap: anywhere;
 }
 .kanban-column {
-  background: #ece7f7;
+  background: var(--board-bg);
   border-radius: 10px;
   padding: 15px;
   align-self: start;
@@ -791,7 +799,7 @@
   background: #75ae38;
 }
 .kanban-column .task-row {
-  background: white;
+  background: var(--surface);
   border-radius: 7px;
   margin-bottom: 10px;
   padding: 14px;
@@ -921,7 +929,7 @@
   margin: 25px auto;
 }
 .progress-ring > div {
-  background: white;
+  background: var(--surface);
   border-radius: 50%;
   width: 151px;
   height: 151px;
@@ -1177,8 +1185,7 @@
     display: none;
   }
   .sync-state {
-    font-size: 8px;
-    gap: 5px;
+    display: none;
   }
   .dashboard-main {
     padding: 26px 20px;
@@ -1433,7 +1440,7 @@
   color: var(--purple-dark);
 }
 .status-select {
-  border-color: #8a809d;
+  border-color: var(--control-border);
 }
 .task-list .task-row {
   content-visibility: auto;
