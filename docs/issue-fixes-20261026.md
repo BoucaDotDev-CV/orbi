@@ -29,6 +29,6 @@ A importação gera IDs de destino por conta e conserva `import_source_id`, prot
 
 ## Publicação e limites
 
-Aplicar uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql` antes do frontend. A atualização pede também a recarga do schema PostgREST (`NOTIFY pgrst, 'reload schema'`), conforme a [documentação oficial](https://docs.postgrest.org/en/stable/references/schema_cache.html#schema-cache-reloading-with-notify). Não reaplicar a migração inicial. A nova migração não foi instalada na instância remota nesta tarefa.
+Aplicar uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql` antes do frontend. A atualização pede também a recarga do schema PostgREST (`NOTIFY pgrst, 'reload schema'`), conforme a [documentação oficial](https://docs.postgrest.org/en/stable/references/schema_cache.html#schema-cache-reloading-with-notify). Não reaplicar a migração inicial. O proprietário confirmou nesta conversa que aplicou a nova migração na instância self-hosted. Esta confirmação não substitui a verificação independente do schema nem os testes autenticados na instalação real.
 
 PGlite não comprova concorrência entre sessões PostgreSQL independentes. Não foram testadas sessões autenticadas reais, NVDA/VoiceOver/TalkBack, Safari/Firefox, zoom nativo a 400%, forced-colors ou dispositivos táteis físicos. Scans limpos não demonstram conformidade WCAG completa; os critérios e processos por resolver na auditoria original continuam pendentes. O issue #8 deve manter esse acompanhamento mesmo após a integração das correções de código.
