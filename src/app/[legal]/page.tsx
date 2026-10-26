@@ -7,7 +7,7 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
     sections: [
       [
         "O essencial para funcionar",
-        "A Orbi usa armazenamento local para guardar as tarefas no modo sem conta e cookies de sessão quando entra na sua conta. Não incluímos publicidade, rastreadores ou serviços de análise de terceiros neste protótipo.",
+        "A Orbi usa armazenamento local para guardar as tarefas no modo sem conta e a preferência de tema claro ou escuro, e cookies de sessão quando entra na sua conta. Não incluímos publicidade, rastreadores ou serviços de análise de terceiros neste protótipo.",
       ],
       [
         "As suas escolhas",

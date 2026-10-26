@@ -10,6 +10,7 @@ type Name =
   | "close"
   | "chevron"
   | "sun"
+  | "moon"
   | "grid"
   | "download"
   | "upload"
@@ -64,6 +65,7 @@ const paths: Record<Name, React.ReactNode> = {
       <rect x="17" y="4" width="4" height="14" rx="1" />
     </>
   ),
+  moon: <path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z" />,
   download: <path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" />,
   upload: <path d="M12 16V3m-4 4 4-4 4 4M4 16v5h16v-5" />,
   logout: (
