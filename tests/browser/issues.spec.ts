@@ -123,7 +123,7 @@ for (const width of [1440, 390, 320]) {
     await page.keyboard.press("Tab");
     await date.focus();
     const indicator = await date.evaluate((e) => { const style = getComputedStyle(e); return { width: style.outlineWidth, offset: style.outlineOffset, style: style.outlineStyle }; });
-    expect(indicator).toEqual({ width: "3px", offset: "-3px", style: "solid" });
+    expect(indicator).toEqual({ width: "3px", offset: "-5px", style: "solid" });
     const datePicker = await page.getByLabel("Escolher data", { exact: true }).boundingBox();
     expect(datePicker!.width).toBeGreaterThanOrEqual(44); expect(datePicker!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -188,3 +188,56 @@ test("issue 8: shared text tokens work across public routes and workspace views"
   await page.getByRole("button", { name: /O meu espaço/ }).click();
   await noAxeViolations(page);
 });
+
+for (const width of [1440, 390, 320]) {
+  test(`calendar focus changes enough pixels on selected dates at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await ready(page);
+    if (width <= 740) await page.getByRole("button", { name: "Abrir navegação" }).click();
+    await page.getByRole("button", { name: "Calendário", exact: true }).click();
+    const todayIndex = await page.locator(".calendar-day").evaluateAll((days) => days.findIndex((day) => day.getAttribute("aria-current") === "date"));
+    const indices = [...new Set([0, 6, 35, 41, todayIndex].filter((index) => index >= 0))];
+    for (const index of indices) for (const selected of [false, true]) {
+      const target = page.locator(".calendar-day").nth(index);
+      await page.locator(".calendar-day").nth(selected ? index : index === 0 ? 1 : 0).click();
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Tab");
+      await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+      await target.scrollIntoViewIfNeeded();
+      const rect = (await target.boundingBox())!;
+      const before = await target.screenshot({ scale: "css" });
+      await target.evaluate((element) => element.focus({ preventScroll: true }));
+      await expect(target).toBeFocused();
+      expect(await target.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+      const after = await target.screenshot({ scale: "css" });
+      const changed = await page.evaluate(async ({ before, after }) => {
+        async function pixels(base64: string) {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = image.width; canvas.height = image.height;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, canvas.width, canvas.height).data;
+        }
+        const a = await pixels(before), b = await pixels(after);
+        function luminance(data: Uint8ClampedArray, index: number) {
+          const c = [data[index], data[index + 1], data[index + 2]].map((value) => {
+            const x = value / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        let count = 0;
+        for (let index = 0; index < a.length; index += 4) {
+          const x = luminance(a, index), y = luminance(b, index);
+          if ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 3) count++;
+        }
+        return count;
+      }, { before: before.toString("base64"), after: after.toString("base64") });
+      // Use an outer 2px perimeter, stricter than the original audit's inner one.
+      expect(changed, `date ${index}, selected=${selected}`).toBeGreaterThanOrEqual(4 * (rect.width + rect.height) + 16);
+    }
+  });
+}

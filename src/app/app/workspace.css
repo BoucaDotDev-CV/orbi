@@ -1440,9 +1440,10 @@
 .calendar-day {
   min-width: 0;
 }
+/* Keep the focus ring inside the cell, clear of the 2px selection border. */
 .calendar-day:focus-visible {
   outline: 3px solid var(--action);
-  outline-offset: -3px;
+  outline-offset: -5px;
 }
 .calendar-date-picker { margin-bottom: 16px; }
 .calendar-date-picker input { width: 100%; }
