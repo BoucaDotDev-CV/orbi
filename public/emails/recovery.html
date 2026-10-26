@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-PT" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Recupere o acesso à sua Orbi</title>
+  <!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+  <style>
+    body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+    img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+    a:focus-visible { outline:3px solid #7045F6; outline-offset:4px; }
+    @media only screen and (max-width:620px) {
+      .outer { padding:20px 12px !important; }
+      .panel-pad { padding-left:24px !important; padding-right:24px !important; }
+      .hero-title { font-size:28px !important; line-height:1.2 !important; }
+      .body-pad { padding:28px 24px 30px !important; }
+      .footer-pad { padding-left:24px !important; padding-right:24px !important; }
+      .button a { padding-left:12px !important; padding-right:12px !important; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body style="margin:0;padding:0;width:100%;background-color:#F5F2FF;color:#252037;font-family:'DM Sans',Arial,Helvetica,sans-serif;">
+  <div aria-hidden="true" style="display:none;font-size:1px;line-height:1px;color:#F5F2FF;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Escolha uma nova palavra-passe e volte à sua Orbi, em segurança.</div>
+  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="#F5F2FF" style="width:100%;background-color:#F5F2FF;">
+    <tr><td class="outer" align="center" style="padding:40px 20px;">
+      <!--[if mso]><table role="presentation" width="600" border="0" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;margin:0 auto;">
+        <tr><td class="panel-pad" style="padding:0 8px 24px;">
+          <a href="{{ .SiteURL }}" style="display:inline-block;color:#252037;text-decoration:none;">
+            <img src="{{ .SiteURL }}/emails/orbi-logo.png" width="101" height="37" alt="Orbi." style="display:block;width:101px;height:37px;">
+          </a>
+        </td></tr>
+        <tr><td style="background-color:#FFFFFF;border:1px solid #E8E2F7;border-radius:18px;overflow:hidden;">
+          <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;">
+            <tr><td class="panel-pad" bgcolor="#DED6FF" style="padding:36px 40px 32px;background-color:#DED6FF;border-radius:17px 17px 0 0;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                <tr><td bgcolor="#C5F567" style="background-color:#C5F567;border-radius:5px;padding:6px 10px;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:10px;line-height:16px;letter-spacing:1px;font-weight:700;color:#252037;">SEGURANÇA DA SUA CONTA</td></tr>
+              </table>
+              <h1 class="hero-title" style="margin:22px 0 0;font-family:Outfit,Arial,Helvetica,sans-serif;font-size:34px;line-height:1.16;letter-spacing:-1px;font-weight:700;color:#252037;">Um novo começo.<br><span style="color:#452095;">O mesmo espaço para si.</span></h1>
+            </td></tr>
+            <tr><td class="body-pad" style="padding:32px 40px 36px;">
+              <p style="margin:0 0 26px;font-size:16px;line-height:27px;color:#4D435E;">Recebemos um pedido para alterar a palavra-passe da sua conta Orbi. Use o botão abaixo para escolher uma nova e voltar ao que importa.</p>
+              <table class="button" role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;">
+                <tr><td align="center" bgcolor="#452095" style="background-color:#452095;border:1px solid #452095;border-radius:8px;text-align:center;mso-padding-alt:16px 22px;">
+                  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:block;padding:16px 22px;mso-padding-alt:0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#FFFFFF;text-decoration:none;text-align:center;">Escolher nova palavra-passe</a>
+                </td></tr>
+              </table>
+              <p style="margin:14px 0 28px;font-size:12px;line-height:20px;color:#4D435E;">Esta ligação é temporária e só pode ser utilizada uma vez.</p>
+              <p style="margin:0 0 8px;font-size:13px;line-height:22px;color:#4D435E;">Se o botão não abrir, use esta ligação:</p>
+              <p style="margin:0;font-size:13px;line-height:22px;word-break:break-all;overflow-wrap:anywhere;">
+                <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="color:#452095;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery</a>
+              </p>
+              <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;margin-top:28px;">
+                <tr><td style="padding-top:22px;border-top:1px solid #E8E2F7;font-size:13px;line-height:22px;color:#4D435E;">Não pediu esta alteração? Ignore este email. A sua palavra-passe só muda depois de guardar uma nova.</td></tr>
+              </table>
+            </td></tr>
+            <tr><td class="footer-pad" bgcolor="#F8F6FF" style="padding:24px 40px;background-color:#F8F6FF;border-top:1px solid #E8E2F7;border-radius:0 0 17px 17px;">
+              <p style="margin:0 0 6px;font-family:Outfit,Arial,Helvetica,sans-serif;font-size:20px;line-height:26px;font-weight:700;color:#252037;">Retome ao seu ritmo.</p>
+              <p style="margin:0;font-size:13px;line-height:22px;color:#4D435E;">As suas ideias continuam no mesmo lugar.<br>Volte quando estiver pronto.</p>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td align="center" style="padding:24px 16px 0;font-size:12px;line-height:20px;color:#4D435E;">
+          <p style="margin:0 0 8px;">Enviado pela Orbi. Um passo de cada vez.</p>
+          <p style="margin:0;"><a href="{{ .SiteURL }}/entrar" style="color:#452095;text-decoration:underline;">Entrar na Orbi</a><span aria-hidden="true"> &nbsp;·&nbsp; </span><a href="{{ .SiteURL }}/privacyPolicy" style="color:#452095;text-decoration:underline;">Privacidade</a></p>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td></tr>
+  </table>
+</body>
+</html>
