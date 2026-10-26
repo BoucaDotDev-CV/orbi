@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import {
   backupSchema,
   completeTask,
+  editTask,
+  changedDetails,
+  taskDetails,
+  taskPatch,
   isoDate,
   nextDue,
   sampleTasks,
@@ -71,4 +75,33 @@ test("checklist identities cannot be duplicated inside one task", () => {
   const item = { id: task.id, title: "Passo", done: false };
   assert.equal(taskInput.safeParse({ ...task, checklist: [item] }).success, true);
   assert.equal(taskInput.safeParse({ ...task, checklist: [item, item] }).success, false);
+});
+
+test("stale edits cannot reopen tasks, reset recurrence, or silently save deleted tasks", () => {
+  const original = { ...sampleTasks("2026-10-26")[0], recurrence: "daily" as const };
+  const input = { ...taskDetails.parse(original), notes: "Texto a preservar" };
+  const completed = completeTask([original], original.id);
+  assert.throws(() => editTask(completed, input, original), /alterada.*preservado/);
+  assert.equal(completed[0].status, "done");
+  assert.equal(completed[0].recurrence_spawned, true);
+  assert.equal(completeTask(completed, original.id).length, 2);
+  assert.throws(() => editTask([], input, original), /eliminada.*preservado/);
+  const fresh = editTask(completed, input, completed[0]);
+  assert.equal(fresh[0].status, "done");
+  assert.equal(fresh[0].completed_at, completed[0].completed_at);
+  assert.equal(fresh[0].recurrence_spawned, true);
+  assert.equal(fresh[0].revision, completed[0].revision + 1);
+  assert.deepEqual(changedDetails(input, original), { notes: "Texto a preservar" });
+  assert.deepEqual(taskPatch.parse({ title: "Novo nome" }), { title: "Novo nome" });
+  assert.equal(taskPatch.safeParse({ status: "todo" }).success, false);
+  assert.equal(taskPatch.safeParse({ recurrence_spawned: false }).success, false);
+});
+test("new sample workspaces have unique task IDs and old backups default revision to zero", () => {
+  const a = sampleTasks("2026-10-26");
+  const b = sampleTasks("2026-10-26");
+  assert.equal(new Set([...a, ...b].map((t) => t.id)).size, 6);
+  const legacy = { ...a[0] } as Partial<typeof a[0]>;
+  delete legacy.revision;
+  const parsed = backupSchema.parse({ version: 1, tasks: [legacy], projects: [], categories: [] });
+  assert.equal(parsed.tasks[0].revision, 0);
 });

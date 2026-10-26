@@ -128,7 +128,7 @@
   flex-direction: column;
 }
 .feature-card > svg {
-  color: var(--purple);
+  color: var(--action);
   margin-bottom: 14px;
 }
 .feature-card h2 {
@@ -167,7 +167,7 @@
   border-radius: 4px;
 }
 .mini-week .today {
-  background: var(--purple);
+  background: var(--action);
   color: #fff;
 }
 .steps {
@@ -186,7 +186,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--purple);
+  color: var(--action);
   margin-bottom: 30px;
 }
 .steps article > div > span {
@@ -244,7 +244,7 @@
   display: none;
 }
 .faq summary span {
-  color: var(--purple);
+  color: var(--action);
   font-size: 20px;
 }
 .faq details[open] summary span {
@@ -269,7 +269,7 @@
   align-items: center;
   gap: 8px;
   margin-left: auto;
-  color: var(--purple);
+  color: var(--action);
 }
 @media (max-width: 1200px) {
   .hero {

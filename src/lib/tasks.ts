@@ -46,11 +46,36 @@ export const taskInput = z.object({
 });
 export const taskSchema = taskInput.extend({
   id: z.uuid(),
+  revision: z.number().int().nonnegative().default(0),
   created_at: z.iso.datetime({ offset: true }),
   completed_at: z.iso.datetime({ offset: true }).nullable(),
   recurrence_spawned: z.boolean().default(false),
 });
 export type TaskInput = z.infer<typeof taskInput>;
+// Editing details must never write completion or recurrence bookkeeping.
+export const taskDetails = taskInput.omit({ status: true }).extend({
+  notes: taskInput.shape.notes.removeDefault(),
+  checklist: taskInput.shape.checklist.removeDefault(),
+});
+export const taskPatch = taskDetails.partial().strict();
+export type TaskDetails = z.infer<typeof taskDetails>;
+export function changedDetails(input: TaskDetails, original: Task) {
+  return Object.fromEntries(
+    Object.entries(input).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(original[key as keyof Task]),
+    ),
+  );
+}
+export function editTask(tasks: Task[], input: TaskDetails, original: Task) {
+  const current = tasks.find((task) => task.id === original.id);
+  if (!current) throw Error("A tarefa foi eliminada. O seu texto foi preservado; copie-o antes de fechar.");
+  if (current.revision !== original.revision)
+    throw Error("A tarefa foi alterada noutro separador. O seu texto foi preservado; copie-o e reabra a tarefa atualizada.");
+  const patch = changedDetails(input, original);
+  return tasks.map((task) => task.id === original.id
+    ? { ...task, ...patch, revision: task.revision + 1 }
+    : task);
+}
 export type Task = z.infer<typeof taskSchema>;
 export type Project = { id: string; name: string };
 export const backupSchema = z
@@ -97,6 +122,7 @@ export function completeTask(
     t.id === id
       ? {
           ...t,
+          revision: t.revision + 1,
           status: "done" as const,
           completed_at: now.toISOString(),
           recurrence_spawned: t.recurrence_spawned || t.recurrence !== "none",
@@ -107,6 +133,7 @@ export function completeTask(
     result.push({
       ...task,
       id: crypto.randomUUID(),
+      revision: 0,
       status: "todo",
       completed_at: null,
       recurrence_spawned: false,
@@ -119,6 +146,7 @@ export function completeTask(
 export function sampleTasks(today: string): Task[] {
   const base = {
     notes: "",
+    revision: 0,
     project_id: null,
     recurrence: "none" as const,
     recurrence_spawned: false,
@@ -129,7 +157,7 @@ export function sampleTasks(today: string): Task[] {
   return [
     {
       ...base,
-      id: "c1f871cc-36b1-425c-b7d9-cd37bf7b25f1",
+      id: crypto.randomUUID(),
       title: "Preparar apresentação",
       category: "Trabalho",
       priority: "high",
@@ -139,7 +167,7 @@ export function sampleTasks(today: string): Task[] {
     },
     {
       ...base,
-      id: "c1f871cc-36b1-425c-b7d9-cd37bf7b25f2",
+      id: crypto.randomUUID(),
       title: "Rever apontamentos",
       category: "Estudos",
       priority: "medium",
@@ -148,7 +176,7 @@ export function sampleTasks(today: string): Task[] {
     },
     {
       ...base,
-      id: "c1f871cc-36b1-425c-b7d9-cd37bf7b25f3",
+      id: crypto.randomUUID(),
       title: "Planear a semana",
       category: "Pessoal",
       priority: "low",

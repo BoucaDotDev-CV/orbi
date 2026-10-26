@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import {
-  taskInput,
+  taskDetails,
   defaultCategories,
   type Task,
-  type TaskInput,
+  type TaskDetails,
   type Project,
 } from "@/lib/tasks";
 import { Modal } from "./modal";
@@ -24,7 +24,7 @@ export function TaskEditor({
   projects: Project[];
   categories: string[];
   onClose: () => void;
-  onSave: (input: TaskInput) => Promise<boolean>;
+  onSave: (input: TaskDetails) => Promise<boolean>;
   busy: boolean;
   saveError: string;
   defaultDate: string;
@@ -47,12 +47,11 @@ export function TaskEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          const input = taskInput.safeParse({
+          const input = taskDetails.safeParse({
             title: f.get("title"),
             notes: f.get("notes"),
             category: f.get("category"),
             priority: f.get("priority"),
-            status: task?.status ?? "todo",
             due_date: f.get("due_date") || null,
             project_id: f.get("project_id") || null,
             recurrence: f.get("recurrence"),

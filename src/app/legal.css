@@ -16,11 +16,11 @@
   line-height: 1.9;
 }
 .legal-page a {
-  color: var(--purple);
+  color: var(--action);
   text-decoration: underline;
 }
 .legal-page .notice {
-  color: #5f4f84;
+  color: var(--muted);
 }
 @media (max-width: 740px) {
   .legal-page {

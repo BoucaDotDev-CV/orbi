@@ -19,7 +19,7 @@
   border-radius: 5px;
 }
 .segmented .active {
-  background: var(--purple);
+  background: var(--action);
   color: #fff;
 }
 .segmented span {
@@ -52,7 +52,7 @@
   top: -22px;
   left: -1px;
   right: -1px;
-  background: var(--purple);
+  background: var(--action);
   color: #fff;
   text-align: center;
   font-size: 9px;
@@ -131,7 +131,7 @@
   margin-bottom: 19px;
 }
 .ultra-features svg {
-  color: var(--purple);
+  color: var(--action);
 }
 @media (max-width: 960px) {
   .pricing-grid {

@@ -70,7 +70,7 @@
 }
 .form-link {
   font-size: 11px;
-  color: var(--purple);
+  color: var(--action);
   align-self: flex-end;
 }
 .auth-form .muted {
@@ -86,7 +86,7 @@
   margin: 0;
 }
 .auth-switch a {
-  color: var(--purple);
+  color: var(--action);
 }
 @media (max-width: 1200px) {
   .auth-layout {

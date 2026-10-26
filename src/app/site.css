@@ -24,7 +24,7 @@
   font-size: 13px;
 }
 .site-nav a:hover {
-  color: var(--purple);
+  color: var(--action);
 }
 .header-actions {
   display: flex;
@@ -139,7 +139,7 @@
   .mobile-menu summary {
     list-style: none;
     font-size: 24px;
-    color: var(--purple);
+    color: var(--action);
     cursor: pointer;
     padding: 10px;
   }

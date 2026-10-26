@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { backupSchema, taskInput } from "@/lib/tasks";
+import { backupSchema, taskDetails, taskPatch } from "@/lib/tasks";
 async function session() {
   const client = await createClient();
   if (!client) throw Error("A sincronização ainda não está configurada.");
@@ -18,28 +18,26 @@ function message(error: unknown) {
     ? error.message
     : "Não foi possível guardar. Tente novamente.";
 }
-export async function saveTask(raw: unknown, id?: string) {
+export async function saveTask(raw: unknown, id?: string, revision?: number) {
   try {
-    const parsed = taskInput.parse(raw);
+    const parsed = (id ? taskPatch : taskDetails).parse(raw);
     if (id) z.uuid().parse(id);
+    if (id) z.number().int().nonnegative().parse(revision);
     const { client, user } = await session();
-    const payload = {
-      ...parsed,
-      completed_at: parsed.status === "done" ? new Date().toISOString() : null,
-    };
     if (id) {
-      const { data, error } = await client
-        .from("orbi_tasks")
-        .update(payload)
+      const table = client.from("orbi_tasks");
+      const operation = Object.keys(parsed).length ? table.update(parsed) : table.select("id");
+      const { data, error } = await operation
         .eq("id", id)
         .eq("user_id", user.id)
+        .eq("revision", revision!)
         .select("id");
       if (error) throw Error("Não foi possível atualizar a tarefa.");
-      if (!data?.length) throw Error("A tarefa já não está disponível.");
+      if (!data?.length) throw Error("A tarefa foi alterada ou eliminada. O seu texto foi preservado; copie-o e reabra a tarefa atualizada.");
     } else {
       const { error } = await client
         .from("orbi_tasks")
-        .insert({ ...payload, user_id: user.id });
+        .insert({ ...parsed, status: "todo", completed_at: null, user_id: user.id });
       if (error) throw Error("Não foi possível criar a tarefa.");
     }
     revalidatePath("/app");
@@ -127,11 +125,15 @@ export async function importBackup(raw: unknown) {
   try {
     const backup = backupSchema.parse(raw);
     const { client } = await session();
-    const { error } = await client.rpc("orbi_import_backup", { backup });
+    const { data, error } = await client.rpc("orbi_import_backup", { backup });
     if (error)
       throw Error("Não foi possível importar os dados. Nada foi alterado.");
     revalidatePath("/app");
-    return { ok: true };
+    const counts = z.object({
+      tasks_imported: z.number().int().nonnegative(), tasks_skipped: z.number().int().nonnegative(),
+      projects_imported: z.number().int().nonnegative(), projects_skipped: z.number().int().nonnegative(),
+    }).parse(data);
+    return { ok: true, message: `Cópia importada: ${counts.tasks_imported} tarefas e ${counts.projects_imported} projetos importados; ${counts.tasks_skipped} tarefas e ${counts.projects_skipped} projetos já existentes.` };
   } catch (e) {
     return {
       ok: false,

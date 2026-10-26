@@ -3,7 +3,7 @@
   padding-block: 45px 65px;
 }
 .back-link {
-  color: var(--purple);
+  color: var(--action);
   font-size: 12px;
   display: inline-block;
   margin-bottom: 35px;
@@ -22,7 +22,7 @@
 .checkout-info .large-icon {
   padding: 18px;
   background: var(--bg);
-  color: var(--purple);
+  color: var(--action);
   border-radius: 16px;
   margin-bottom: 25px;
 }
@@ -51,7 +51,7 @@
 .summary-plan > a {
   margin-left: auto;
   font-size: 11px;
-  color: var(--purple);
+  color: var(--action);
 }
 .check-line {
   display: flex;
@@ -61,7 +61,7 @@
   margin-bottom: 22px;
 }
 .check-line svg {
-  color: var(--purple);
+  color: var(--action);
 }
 .summary-line,
 .summary-total {
@@ -77,7 +77,7 @@
   font-size: 17px;
 }
 .summary-total strong {
-  color: var(--purple);
+  color: var(--action);
 }
 .lime-note {
   background: #ebfbd1;

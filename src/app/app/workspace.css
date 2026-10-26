@@ -45,7 +45,7 @@
   border: 0;
   border-radius: 7px;
   background: none;
-  color: #777086;
+  color: var(--muted);
   text-align: left;
   padding: 12px 15px;
   font-size: 13px;
@@ -62,7 +62,7 @@
 .nav-count {
   margin-left: auto;
   background: white;
-  color: var(--purple);
+  color: var(--action);
   border-radius: 4px;
   min-width: 22px;
   text-align: center;
@@ -86,7 +86,7 @@
 }
 .sidebar-hint > button {
   border: 0;
-  color: var(--purple);
+  color: var(--action);
   background: none;
   padding: 5px 0;
   font-size: 11px;
@@ -140,7 +140,7 @@
   display: grid;
   place-items: center;
   background: var(--lavender);
-  color: var(--purple);
+  color: var(--action);
   border-radius: 50%;
   font-size: 13px;
   font-weight: 600;
@@ -255,7 +255,7 @@
   border-radius: 50%;
   font-family: Outfit, sans-serif;
   font-size: 28px;
-  color: var(--purple);
+  color: var(--action);
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -283,7 +283,7 @@
 }
 .focus-note span {
   font-size: 10px;
-  color: #4e6626;
+  color: #334916;
 }
 .task-toolbar {
   display: flex;
@@ -365,7 +365,7 @@
   word-break: break-word;
 }
 .task-title:hover strong {
-  color: var(--purple);
+  color: var(--action);
 }
 .task-title > span {
   display: flex;
@@ -416,10 +416,10 @@
 }
 .icon-button:hover {
   background: #ede7fc;
-  color: var(--purple);
+  color: var(--action);
 }
 .delete-task {
-  opacity: 0.6;
+  opacity: 1;
 }
 .delete-task:hover {
   color: var(--danger);
@@ -441,7 +441,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--purple);
+  color: var(--action);
   background: none;
   border: 0;
   margin-left: auto;
@@ -458,7 +458,7 @@
   height: 62px;
   background: var(--bg);
   border-radius: 50%;
-  color: var(--purple);
+  color: var(--action);
   margin-bottom: 18px;
 }
 .empty-state h2 {
@@ -651,7 +651,7 @@
   background: #fcfbfe;
 }
 .calendar-day.is-today > span {
-  background: var(--purple);
+  background: var(--action);
   color: white;
 }
 .calendar-day.selected {
@@ -676,10 +676,10 @@
   text-overflow: ellipsis;
   overflow: hidden;
   display: block;
-  color: var(--purple);
+  color: var(--action);
 }
 .day-titles .completed {
-  color: #486b2f;
+  color: #334916;
   text-decoration: line-through;
   background: #f0f7e8;
 }
@@ -737,7 +737,7 @@
   margin-bottom: 10px;
   padding: 14px;
   display: grid;
-  grid-template-columns: 18px 1fr 25px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   gap: 9px;
   border: 0;
 }
@@ -780,7 +780,7 @@
   padding: 28px;
 }
 .settings-grid .panel > svg {
-  color: var(--purple);
+  color: var(--action);
   margin-bottom: 15px;
 }
 .settings-grid h2 {
@@ -824,7 +824,7 @@
   padding: 22px;
 }
 .stat-card svg {
-  color: var(--purple);
+  color: var(--action);
   margin-bottom: 18px;
 }
 .stat-card > span {
@@ -1414,4 +1414,42 @@
   .task-list .task-row {
     contain-intrinsic-size: auto 154px;
   }
+}
+
+.icon-button, .delete-task {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.task-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+}
+.task-check input { margin: 0; }
+.inline-form { flex-wrap: wrap; }
+.inline-form input { flex: 1 1 140px; }
+.checklist-item label { min-height: 44px; overflow-wrap: anywhere; }
+.modal-actions { flex-wrap: wrap; }
+.calendar-toolbar { flex-wrap: wrap; gap: 12px; }
+.calendar-toolbar .btn { min-height: 44px; }
+.calendar-day {
+  min-width: 0;
+}
+.calendar-day:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: -3px;
+}
+.calendar-date-picker { margin-bottom: 16px; }
+.calendar-date-picker input { width: 100%; }
+@media (max-width: 480px) {
+  .calendar-day { min-width: 0; }
+  .task-title, .kanban-column .task-title { flex-basis: calc(100% - 60px); }
+  .task-row .category-tag { margin-left: 0; }
+  .status-select { min-width: 95px; }
+  .calendar-toolbar > div { flex-wrap: wrap; }
 }

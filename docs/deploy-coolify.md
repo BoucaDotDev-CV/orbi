@@ -103,3 +103,9 @@ A migração SQL já foi aplicada pelo proprietário e as três tabelas recusam 
 - Next.js 16.4.3, documentação instalada de self-hosting e redirects em `node_modules/next/dist/docs/`.
 
 - Supabase Auth, configuração de `API_EXTERNAL_URL`: https://github.com/supabase/auth#api
+
+## Atualização de concorrência e importação (issues #7 e #8)
+
+Antes de publicar esta versão, execute uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql` no SQL Editor da instância self-hosted, depois da migração inicial. Não reaplique a migração inicial. A atualização preserva tarefas, projetos e políticas RLS, acrescenta a revisão das tarefas e muda a resposta da importação para devolver contagens. O frontend atualizado requer essa revisão; sem a atualização SQL, a área autenticada indica erro ao carregar os dados.
+
+A migração foi validada localmente em PGlite, com RLS ativa. A aplicação desta nova migração na instância remota não foi realizada nem confirmada nesta correção. Após a instalação, testar com duas sessões da mesma conta: abrir uma tarefa, concluí-la na outra sessão e tentar guardar a edição antiga; o formulário deve manter o rascunho e indicar conflito. Importar a mesma cópia duas vezes, confirmar as contagens e as referências de projetos. Os controlos do modo visitante usam Web Locks, disponíveis em navegadores atuais em HTTPS/loopback; se não estiverem disponíveis, a aplicação recusa a gravação com uma mensagem em vez de arriscar perder dados.
