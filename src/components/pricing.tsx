@@ -49,8 +49,7 @@ export function Pricing() {
       </div>
       <div className="notice">
         Este é um protótipo. Os planos são demonstrativos e não existem
-        cobranças. As funcionalidades de colaboração do Ultra são uma proposta
-        futura.
+        cobranças.
       </div>
       <div className="pricing-grid">
         {(["basic", "pro", "ultra"] as const).map((plan, i) => (
@@ -110,7 +109,6 @@ export function Pricing() {
                   "Comentários e menções",
                   "Anexos nas tarefas",
                   "Quadros Kanban partilhados",
-                  "Automatizações e dependências",
                   "Relatórios de progresso do grupo",
                 ].map((x) => (
                   <p key={x}>
@@ -119,8 +117,7 @@ export function Pricing() {
                   </p>
                 ))}
                 <span className="muted">
-                  A colaboração, os anexos e as automatizações ainda não estão
-                  disponíveis neste protótipo.
+                  Automatizações e dependências estão previstas para uma fase posterior.
                 </span>
               </div>
             )}

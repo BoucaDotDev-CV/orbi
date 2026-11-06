@@ -12,7 +12,7 @@ async function createDatabase() {
   const db = new PGlite();
   try {
     await db.exec(
-      `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;insert into auth.users values('${userA}'),('${userB}');`,
+      `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;insert into auth.users values('${userA}'),('${userB}');`,
     );
     const migrations = new URL("../supabase/migrations/", import.meta.url);
     for (const name of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
@@ -410,6 +410,112 @@ test("simulated documents reconcile plan changes, renewals, retries, refunds and
     assert.equal((await action("renew_due", 12)).result, "done");
     assert.deepEqual(await action("renew_due", 12), { result: "done", id: null, reference: key(12) });
     assert.equal((await read<Detail>("subscription", { id: userB })).invoices.length, 3);
+  } finally {
+    await db.close();
+  }
+});
+
+test("Ultra collaboration enforces membership, plan changes and private downloads", async () => {
+  const db = await createDatabase();
+  const key = (n: number) => `ca654376-2026-4000-8000-${String(n).padStart(12, "0")}`;
+  const signIn = async (id: string) => {
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
+  };
+  const plan = async (value: "ultra" | "pro" | "basic", version: number, request: number) =>
+    (await db.query<{ value: string }>("select public.orbi_change_plan($1,$2,$3,$4) as value",
+      [value, value === "basic" ? "free" : "monthly", version, key(request)])).rows[0].value;
+  const write = async (operation: string, id: string, fields: object = {}) =>
+    (await db.query<{ value: string }>("select public.orbi_team_write($1,$2,$3) as value",
+      [operation, id, JSON.stringify(fields)])).rows[0].value;
+  const read = async <T>(id?: string, task?: string) =>
+    (await db.query<{ value: T }>("select public.orbi_team_read($1,$2) as value",
+      [id ?? null, task ?? null])).rows[0].value;
+  const download = async (id: string) =>
+    (await db.query<{ value: { filename: string; data: string } | null }>(
+      "select public.orbi_team_download($1) as value", [id])).rows[0].value;
+  const denied = /insufficient_privilege|permission denied/i;
+
+  try {
+    await db.exec(`update auth.users set email='dono@example.invalid', email_confirmed_at=now(), raw_user_meta_data='{"name":"Dono"}' where id='${userA}';
+      update auth.users set email='equipa@example.invalid', email_confirmed_at=now(), raw_user_meta_data='{"name":"Equipa"}' where id='${userB}';
+      update auth.users set email='terceiro@example.invalid', email_confirmed_at=now() where id='${newUser}';
+      set role anon;`);
+    await assert.rejects(read(), denied);
+    await assert.rejects(download(key(30)), denied);
+    await db.exec("set role authenticated");
+    await signIn(userA);
+    await assert.rejects(write("create_project", key(10), { name: "Só Ultra" }), denied);
+    assert.equal(await plan("ultra", 0, 1), "changed");
+    assert.equal(await write("create_project", key(10), { name: "Equipa de teste" }), key(10));
+    assert.equal(await write("create_project", key(10), { name: "Equipa de teste" }), key(10));
+    await write("invite", key(10), { id: key(11), email: "EQUIPA@example.invalid", role: "editor" });
+    await write("invite", key(10), { id: key(12), email: "terceiro@example.invalid", role: "viewer" });
+    await write("revoke_invite", key(10), { id: key(12) });
+
+    await signIn(newUser);
+    assert.equal(await plan("ultra", 0, 2), "changed");
+    assert.deepEqual((await read<{ invites: unknown[] }>()).invites, []);
+    assert.equal(await read(key(10)), null);
+    await assert.rejects(write("accept", key(11)), denied);
+    await assert.rejects(write("accept", key(12)), denied);
+    await assert.rejects(db.query("select * from orbi_private.team_tasks"), denied);
+
+    await signIn(userB);
+    assert.deepEqual((await read<{ invites: { id: string; can_accept: boolean }[] }>()).invites
+      .map(({ id, can_accept }) => [id, can_accept]), [[key(11), false]]);
+    await assert.rejects(write("accept", key(11)), denied);
+    assert.equal(await plan("ultra", 0, 3), "changed");
+    assert.equal(await write("accept", key(11)), key(10));
+    assert.equal(await write("accept", key(11)), key(10));
+    await assert.rejects(write("invite", key(10), { id: key(13), email: "terceiro@example.invalid", role: "editor" }), denied);
+    await assert.rejects(write("create_task", key(10), { id: key(20), title: "Atribuição externa", member: newUser }), denied);
+    assert.equal(await write("create_task", key(10), { id: key(20), title: "Tarefa partilhada", member: userB }), key(20));
+    await write("update_task", key(20), { revision: 0, status: "done", due_date: "2026-11-30" });
+    await assert.rejects(write("update_task", key(20), { revision: 0, status: "doing" }), /Task changed/);
+    await assert.rejects(write("update_task", key(20), { revision: 1, due_date: "infinity" }), /invalid_parameter_value/);
+    await write("comment", key(20), { id: key(21), body: "Pronto para rever", member: userA });
+    await write("attach", key(20), { id: key(30), filename: "notas.txt", data: "T3JiaQ==" });
+
+    await signIn(newUser);
+    assert.equal(await read(key(10), key(20)), null);
+    assert.equal(await download(key(30)), null);
+    await assert.rejects(write("comment", key(20), { id: key(22), body: "Sem acesso" }), denied);
+
+    await signIn(userA);
+    type Detail = { can_edit: boolean; role: string; members: { id: string; done: number }[]; tasks: { status: string; assignee_id: string }[] };
+    const board = await read<Detail>(key(10));
+    assert.equal(board.tasks[0].status, "done");
+    assert.equal(board.members.find(member => member.id === userB)?.done, 1);
+    assert.equal((await read<{ mentions: { task_id: string }[] }>()).mentions[0].task_id, key(20));
+    assert.deepEqual(await download(key(30)), { filename: "notas.txt", data: "T3JiaQ==" });
+
+    await write("change_role", key(10), { member: userB, role: "viewer" });
+    await signIn(userB);
+    assert.equal((await read<Detail>(key(10))).can_edit, false);
+    await assert.rejects(write("update_task", key(20), { revision: 1, status: "doing" }), denied);
+    await signIn(userA);
+    await write("change_role", key(10), { member: userB, role: "editor" });
+
+    assert.equal(await plan("basic", 1, 4), "changed");
+    assert.equal((await read<Detail>(key(10))).can_edit, false);
+    await assert.rejects(write("invite", key(10), { id: key(13), email: "terceiro@example.invalid", role: "editor" }), denied);
+    await signIn(userB);
+    assert.equal((await read<Detail>(key(10))).can_edit, false);
+    await assert.rejects(write("update_task", key(20), { revision: 1, status: "doing" }), denied);
+    await signIn(userA);
+    await write("transfer", key(10), { id: key(14), member: userB });
+    await signIn(userB);
+    assert.equal(await write("accept", key(14)), key(10));
+    assert.equal((await read<Detail>(key(10))).role, "owner");
+    await write("update_task", key(20), { revision: 1, member: userA });
+    assert.equal(await plan("pro", 1, 5), "changed");
+    await write("remove_member", key(10), { member: userA });
+    const finalBoard = await read<Detail>(key(10));
+    assert.equal(finalBoard.tasks[0].assignee_id, null);
+    await signIn(userA);
+    assert.equal(await read(key(10), key(20)), null);
+    assert.equal(await download(key(30)), null);
+    assert.deepEqual((await read<{ mentions: unknown[] }>()).mentions, []);
   } finally {
     await db.close();
   }
