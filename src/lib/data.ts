@@ -1,31 +1,41 @@
 import "server-only";
 import { createClient } from "./supabase/server";
+import { loadSubscription } from "./subscriptions";
 import { taskSchema, type Task, type Project } from "./tasks";
-export async function loadWorkspace() {
+export async function loadWorkspace(archive = false) {
+  const empty = { tasks: [] as Task[], projects: [] as Project[], categories: [] as string[] };
   const client = await createClient();
   if (!client)
     return {
       user: null,
-      tasks: [] as Task[],
-      projects: [] as Project[],
-      categories: [] as string[],
+      ...empty,
+      subscription: null,
       error: null,
     };
   const {
     data: { user },
     error: authError,
   } = await client.auth.getUser();
-  if (!user)
+  if (authError || !user)
     return {
       user: null,
-      tasks: [] as Task[],
-      projects: [] as Project[],
-      categories: [] as string[],
+      ...empty,
+      subscription: null,
       error:
         authError && authError.name !== "AuthSessionMissingError"
           ? "Não foi possível contactar a conta. Pode usar a versão local."
           : null,
     };
+  const subscription = await loadSubscription(client, user.id);
+  const account = {
+    id: user.id,
+    email: user.email ?? "",
+    name: typeof user.user_metadata?.name === "string" ? user.user_metadata.name.slice(0, 60) : "",
+  };
+  if (!subscription || (subscription.plan === "basic" && !archive)) {
+    return { user: account, subscription, ...empty,
+      error: subscription ? null : "Não foi possível confirmar o plano. Atualize a página para aceder à conta." };
+  }
   const [tasks, projects, categories] = await Promise.all([
     client
       .from("orbi_tasks")
@@ -50,14 +60,8 @@ export async function loadWorkspace() {
   ]);
   const parsed = taskSchema.array().safeParse(tasks.data ?? []);
   return {
-    user: {
-      id: user.id,
-      email: user.email ?? "",
-      name:
-        typeof user.user_metadata?.name === "string"
-          ? user.user_metadata.name.slice(0, 60)
-          : "",
-    },
+    user: account,
+    subscription,
     tasks: parsed.success ? parsed.data : [],
     projects: (projects.data ?? []) as Project[],
     categories: (categories.data ?? []).map((c) => c.name as string),

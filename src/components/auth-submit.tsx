@@ -7,7 +7,7 @@ export function AuthSubmit({
   mode,
   configured,
 }: {
-  mode: AuthMode;
+  mode: AuthMode | "plan";
   configured: boolean;
 }) {
   const { pending } = useFormStatus();
@@ -20,6 +20,7 @@ export function AuthSubmit({
             register: "Criar conta",
             reset: "Enviar instruções",
             password: "Guardar palavra-passe",
+            plan: "Confirmar alteração",
           }[mode]}
     </button>
   );

@@ -48,8 +48,11 @@ import {
   saveTask,
 } from "@/app/app/actions";
 import { signOut } from "@/app/auth/actions";
+import { planNames } from "@/lib/plans";
+import type { Subscription } from "@/lib/subscriptions";
 type Workspace = {
   user: { id: string; email: string; name: string } | null;
+  subscription: Subscription | null;
   tasks: Task[];
   projects: Project[];
   categories: string[];
@@ -83,9 +86,18 @@ export function Dashboard({
   initial: Workspace;
   serverToday: string;
 }) {
-  const cloud = !!initial.user;
+  const basic = initial.subscription?.plan === "basic";
+  const cloud = !!initial.user && !basic;
+  const accountId = initial.user?.id;
   const router = useRouter();
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const raw = useSyncExternalStore(subscribe, () => getSnapshot(basic ? accountId : undefined), getServerSnapshot);
+  const basicCopy = useSyncExternalStore(subscribe, () => accountId ? getSnapshot(accountId) : null, getServerSnapshot);
+  useEffect(() => {
+    if (!accountId) return;
+    const refresh = () => router.refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [accountId, router]);
   const today = useSyncExternalStore(
     subscribe,
     () => localDate(),
@@ -104,7 +116,7 @@ export function Dashboard({
     ? parsed.data
     : {
         version: 1,
-        tasks: parsed ? [] : samples,
+        tasks: parsed || basic ? [] : samples,
         projects: [],
         categories: [],
       };
@@ -132,6 +144,9 @@ export function Dashboard({
   const [priority, setPriority] = useState("all");
   const [sort, setSort] = useState("date");
   const [date, setDate] = useState<string | null>(null);
+  const [agenda, setAgenda] = useState(false);
+  const [progressProject, setProgressProject] = useState("");
+  const [progressPeriod, setProgressPeriod] = useState("");
   const [editing, setEditing] = useState<Task | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
@@ -188,18 +203,26 @@ export function Dashboard({
     };
   }, [mobileNavigation, navOpen]);
   useEffect(() => {
-    if (cloud || raw !== null) return;
+    if (cloud || basic || raw !== null) return;
     void mutateGuest((current) => current,
       { version: 1, tasks: samples, projects: [], categories: [] })
       .catch(() => { /* Keep the interface usable; writes report storage errors. */ });
-  }, [cloud, raw, samples]);
+  }, [basic, cloud, raw, samples]);
   const [pendingImport, setPendingImport] = useState<Backup | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const progressTasks = view === "progress" ? tasks.filter((task) => {
+    if (progressProject && task.project_id !== progressProject) return false;
+    if (!progressPeriod) return true;
+    const start = new Date(`${today}T12:00:00`);
+    start.setDate(start.getDate() - Number(progressPeriod) + 1);
+    const firstDay = localDate(start);
+    return task.created_at.slice(0, 10) >= firstDay || (task.completed_at?.slice(0, 10) ?? "") >= firstDay;
+  }) : tasks;
   const counts = {
-    total: tasks.length,
-    done: tasks.filter((t) => t.status === "done").length,
-    doing: tasks.filter((t) => t.status === "doing").length,
-    overdue: tasks.filter(
+    total: progressTasks.length,
+    done: progressTasks.filter((t) => t.status === "done").length,
+    doing: progressTasks.filter((t) => t.status === "doing").length,
+    overdue: progressTasks.filter(
       (t) => t.status !== "done" && t.due_date && t.due_date < today,
     ).length,
   };
@@ -212,7 +235,7 @@ export function Dashboard({
         (view !== "today" ||
           t.due_date === today ||
           (t.status !== "done" && !!t.due_date && t.due_date < today)) &&
-        (view !== "calendar" || !date || t.due_date === date) &&
+        (view !== "calendar" || (agenda ? !!t.due_date : !date || t.due_date === date)) &&
         (filter === "all" || t.status === filter) &&
         (category === "all" || t.category === category) &&
         (priority === "all" || t.priority === priority) &&
@@ -250,7 +273,7 @@ export function Dashboard({
   }
   async function store(update: (current: Backup) => Backup) {
     try {
-      await mutateGuest(update, guest);
+      await mutateGuest(update, guest, basic ? accountId : undefined);
       return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message :
@@ -374,6 +397,11 @@ export function Dashboard({
       const ids = new Set(data.projects.map((p) => p.id));
       if (data.tasks.some((t) => t.project_id && !ids.has(t.project_id)))
         throw Error();
+      if (basic && (data.projects.length || data.categories.some((name) => !defaultCategories.includes(name))
+        || data.tasks.some((task) => task.recurrence !== "none" || task.checklist.length || !defaultCategories.includes(task.category)))) {
+        setError("Esta cópia tem dados do Pro ou Ultra. Guarde o ficheiro para o importar num desses planos.");
+        return;
+      }
       setPendingImport(data);
     } catch {
       setError(
@@ -513,7 +541,7 @@ export function Dashboard({
               ["kanban", "grid"],
               ["progress", "chart"],
             ] as const
-          ).map(([key, icon]) => (
+          ).filter(([key]) => !basic || (key !== "kanban" && key !== "progress")).map(([key, icon]) => (
             <button
               key={key}
               className={view === key && !projectId ? "active" : ""}
@@ -530,6 +558,7 @@ export function Dashboard({
             </button>
           ))}
         </nav>
+        {!basic && <>
         <div className="sidebar-section">
           <span>PROJETOS</span>
           <button
@@ -569,6 +598,7 @@ export function Dashboard({
             </p>
           )}
         </nav>
+        </>}
         <div className="sidebar-bottom">
           <div className="sidebar-promo">
             <span className="eyebrow">UM PASSO DE CADA VEZ</span>
@@ -577,8 +607,8 @@ export function Dashboard({
               <br />
               Mais tempo para criar.
             </h3>
-            <Link href="/planos">
-              Conhecer os planos <Icon name="arrow" size={15} />
+            <Link href={initial.user ? "/conta/plano" : "/planos"}>
+              {initial.user ? "Gerir o meu plano" : "Conhecer os planos"} <Icon name="arrow" size={15} />
             </Link>
           </div>
           <button
@@ -595,7 +625,7 @@ export function Dashboard({
             <span>
               {initial.user?.name || "O meu espaço"}
               <small>
-                {cloud ? "Conta sincronizada" : "Visitante · neste navegador"}
+                {cloud ? "Conta sincronizada" : basic ? "Básico · neste navegador" : "Visitante · neste navegador"}
               </small>
             </span>
           </button>
@@ -716,13 +746,14 @@ export function Dashboard({
             <section className="settings-grid">
               <article className="panel">
                 <Icon name="layers" size={28} />
-                <h2>{cloud ? "A sua conta" : "Comece ao seu ritmo."}</h2>
+                <h2>{initial.user ? "A sua conta" : "Comece ao seu ritmo."}</h2>
                 <p>
-                  {cloud
-                    ? initial.user?.email
+                  {initial.user
+                    ? initial.user.email
                     : "As suas tarefas ficam guardadas apenas neste navegador. Exporte uma cópia para as levar consigo."}
                 </p>
-                {cloud ? (
+                {basic && <p><Link href="/conta/arquivo">Consultar o arquivo da conta</Link></p>}
+                {initial.user ? (
                   <form action={signOut}>
                     <button className="btn secondary">
                       <Icon name="logout" size={17} />
@@ -768,7 +799,18 @@ export function Dashboard({
                   </button>
                 )}
               </article>
-              <article className="panel">
+              {cloud && basicCopy && <article className="panel">
+                <h2>Cópia local do Básico</h2>
+                <p>Junte as tarefas que guardou neste navegador enquanto usava o Básico.</p>
+                <button className="btn secondary" onClick={() => {
+                  try {
+                    setPendingImport(backupSchema.parse(JSON.parse(basicCopy)));
+                  } catch {
+                    setError("A cópia local do Básico não é válida.");
+                  }
+                }}>Importar cópia do Básico</button>
+              </article>}
+              {!basic && <article className="panel">
                 <h2>Categorias personalizadas</h2>
                 <p>Só pode eliminar categorias sem tarefas associadas. As tarefas concluídas também contam.</p>
                 <div className="category-chips" role="group" aria-label="Categorias base">
@@ -819,24 +861,36 @@ export function Dashboard({
                   <Icon name="plus" size={17} />
                   Criar categoria
                 </button>
-              </article>
+              </article>}
               <article className="panel">
                 <h2>O seu plano</h2>
                 <p>
-                  As funcionalidades do protótipo estão disponíveis para
-                  experimentar. A escolha de um plano é uma simulação e não cria
-                  uma subscrição paga.
+                  {initial.subscription
+                    ? `Orbi ${planNames[initial.subscription.plan]}${initial.subscription.courtesy ? " de cortesia" : ""} · sem cobrança`
+                    : "Experimente a Orbi neste navegador ou entre para gerir o plano da sua conta."}
                 </p>
-                <Link href="/planos" className="btn secondary">
-                  Explorar planos <Icon name="arrow" size={16} />
+                <Link href={initial.user ? "/conta/plano" : "/planos"} className="btn secondary">
+                  {initial.user ? "Gerir o meu plano" : "Explorar planos"} <Icon name="arrow" size={16} />
                 </Link>
               </article>
             </section>
           ) : view === "progress" ? (
             <>
+              <div className="filter-row">
+                <select aria-label="Filtrar progresso por período" value={progressPeriod} onChange={(event) => setProgressPeriod(event.target.value)}>
+                  <option value="">Desde o início</option>
+                  <option value="7">Últimos 7 dias</option>
+                  <option value="30">Últimos 30 dias</option>
+                </select>
+                <select aria-label="Filtrar progresso por projeto" value={progressProject} onChange={(event) => setProgressProject(event.target.value)}>
+                  <option value="">Todos os projetos</option>
+                  {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+                </select>
+              </div>
+              {progressPeriod && <p className="muted">Tarefas criadas ou concluídas no período selecionado.</p>}
               <div className="stats-grid">
                 {[
-                  ["Tarefas criadas", counts.total, "list"],
+                  [progressPeriod ? "Tarefas no período" : "Tarefas criadas", counts.total, "list"],
                   ["Concluídas", counts.done, "check"],
                   ["Em curso", counts.doing, "clock"],
                   ["Em atraso", counts.overdue, "calendar"],
@@ -878,7 +932,7 @@ export function Dashboard({
                 <article className="panel">
                   <h2>Por categoria</h2>
                   {categories.map((c) => {
-                    const group = tasks.filter((t) => t.category === c);
+                    const group = progressTasks.filter((t) => t.category === c);
                     const done = group.filter(
                       (t) => t.status === "done",
                     ).length;
@@ -1008,7 +1062,13 @@ export function Dashboard({
                     {filtered.length === 1 ? "tarefa" : "tarefas"}
                   </span>
                 </div>
-                {view === "calendar" && (
+                {view === "calendar" && cloud && (
+                  <div className="tabs" role="group" aria-label="Vista do calendário">
+                    <button type="button" aria-pressed={!agenda} className={!agenda ? "active" : ""} onClick={() => setAgenda(false)}>Mensal</button>
+                    <button type="button" aria-pressed={agenda} className={agenda ? "active" : ""} onClick={() => { setAgenda(true); setDate(null); setSort("date"); }}>Agenda</button>
+                  </div>
+                )}
+                {view === "calendar" && !agenda && (
                   <Calendar
                     tasks={tasks.filter(
                       (t) =>
@@ -1028,7 +1088,7 @@ export function Dashboard({
                 {view === "calendar" && (
                   <div className="calendar-list-heading">
                     <h2>
-                      {date
+                      {agenda ? "Agenda" : date
                         ? new Date(`${date}T12:00:00`).toLocaleDateString(
                             "pt-PT",
                             { day: "numeric", month: "long" },
@@ -1104,6 +1164,7 @@ export function Dashboard({
       {editing !== undefined && (
         <TaskEditor
           task={editing}
+          basic={basic}
           projects={projects}
           categories={categories}
           onClose={() => setEditing(undefined)}

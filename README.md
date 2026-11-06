@@ -19,7 +19,7 @@ Abra `http://localhost:3000`. Sem configuração Supabase, o modo local já func
 ## O que está implementado
 
 - Homepage e navegação responsivas; exemplo interativo; perguntas frequentes.
-- Planos Básico, Pro e Ultra, com alternância mensal/anual e subscrição simulada **sem cartões nem cobranças**.
+- Planos Básico, Pro e Ultra, com mudança imediata e histórico na conta, alternância mensal/anual e simulação **sem cartões nem cobranças**. O Básico edita dados locais, com arquivo sincronizado em consulta/exportação. Pro e Ultra incluem sincronização, agenda, Kanban pessoal, checklists e recorrências.
 - Criar, editar, eliminar e concluir tarefas; notas, categorias, prioridades e prazos.
 - Pesquisa, filtros, ordenação, vista do dia, calendário mensal e quadro por estado.
 - Projetos pessoais, categorias personalizadas, checklists e recorrência diária/semanal ao concluir.
@@ -36,6 +36,8 @@ Use a instância própria, não um projeto Supabase Cloud.
 
 1. Execute **uma vez**, no SQL Editor da sua instância, o conteúdo de `supabase/migrations/20261023145020_initial_orbi.sql`. Este ficheiro cria apenas objetos `orbi_*` em `public`; não altera serviços nem configurações globais. Não volte a executar a migração inicial numa base já instalada. Depois, aplique uma vez `supabase/migrations/20261026092925_concurrency_and_import.sql`, tanto nas instalações novas como nas já existentes, **antes de publicar esta versão da aplicação**. A atualização acrescenta revisões às tarefas e remapeamento de IDs na importação; preserva os dados e as políticas RLS.
    Para a eliminação de categorias, aplique também `supabase/migrations/20261026122006_category_deletion_guard.sql`, depois das duas migrações anteriores e antes de publicar o frontend. Impede eliminar categorias com tarefas, incluindo concluídas. A migração não é aplicada automaticamente pela aplicação.
+
+   Depois, aplique `supabase/migrations/20261106101016_orbi_account_plans.sql` antes de publicar a gestão de planos. Espaços com dados sincronizados recebem Pro de cortesia; uma conta sem espaço sincronizado começa em Básico. Ensaiar a migração com dados sintéticos antes de a aplicar à instância publicada. A migração não altera a configuração global do Auth.
 
 2. Preencha `.env.local`:
 
@@ -78,7 +80,7 @@ O script de desenvolvimento aceita os argumentos habituais de Next e os argument
 
 ## Limites deliberados
 
-- Os preços são os do documento. A escolha de plano é demonstrativa; não concede permissões pagas nem cria um contrato.
+- A escolha de plano controla as funcionalidades da conta e é demonstrativa. Os preços são de referência. Documentos, renovações, movimentos financeiros e páginas administrativas pertencem às fases seguintes.
 - A colaboração Ultra, anexos, comentários, menções, lembretes/notificações, automatizações, dependências e backups agendados não estão implementados. O Kanban existente organiza as tarefas pessoais.
 - Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
 - Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
