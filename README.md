@@ -81,7 +81,7 @@ O script de desenvolvimento aceita os argumentos habituais de Next e os argument
 ## Limites deliberados
 
 - A escolha de plano controla as funcionalidades da conta e é demonstrativa. Os preços são de referência. Os documentos, as renovações e os movimentos do painel são simulados.
-- O espaço pessoal e os projetos partilhados têm quadros separados. Automatizações, dependências, lembretes externos e backups agendados pertencem a fases posteriores.
+- O espaço pessoal e os projetos partilhados têm quadros separados. As dependências e as automatizações pertencem aos projetos partilhados Ultra.
 - Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
 - Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
 - Sem JavaScript, a informação pública, os links e os formulários de Auth continuam acessíveis; a área interativa e o modo local requerem JavaScript. Não há service worker, fila offline de alterações nem envio de newsletters.
@@ -137,3 +137,12 @@ Aplique `supabase/migrations/20261106120953_orbi_ultra_collaboration.sql` depois
 - O Kanban apresenta 15 cartões por coluna e página. O progresso do grupo inclui o total do projeto, incluindo tarefas fora da página do Kanban. As tarefas partilhadas têm responsáveis, comentários e menções na caixa interna.
 - Cada anexo tem até 512 KiB, com máximo de cinco por tarefa e 8 MiB por projeto. Os ficheiros ficam na base de dados privada e são descarregados através de uma rota que verifica a participação em cada pedido. Os anexos são servidos como download.
 - Cada conta pode participar em até 50 projetos. Um projeto admite até 20 participantes, incluindo o dono, 20 convites pendentes e 500 tarefas. Cada tarefa admite 100 comentários.
+
+### Dependências e automatizações Ultra
+
+Aplique `supabase/migrations/20261106143612_orbi_ultra_advanced.sql` depois da migração de colaboração e antes de publicar esta versão.
+
+- Na ficha de uma tarefa partilhada, editores e donos Ultra podem adicionar ou remover até 20 pré-requisitos do mesmo projeto. Para concluir a tarefa, todos os pré-requisitos têm de estar concluídos. Para reabrir um pré-requisito, reabra primeiro as suas dependentes concluídas. A base de dados rejeita ciclos e atualizações sobre versões antigas.
+- Em **Automatizações**, o dono Ultra pode criar, pausar, retomar ou remover até 30 regras por projeto. Quando a tarefa de origem é concluída, a regra passa a tarefa de destino de **Por fazer** para **Em curso** se todos os pré-requisitos estiverem concluídos.
+- Cada transição é tratada na mesma transação que a conclusão. O histórico mostra as 30 execuções mais recentes e distingue tarefas iniciadas, bloqueadas ou já em curso/concluídas. O projeto conserva as últimas 100 execuções. Repetir um pedido não repete a execução.
+- Se o dono descer de plano, as regras ficam em pausa. Um regresso ao Ultra ou uma transferência aceite por um dono Ultra reativa as regras que estavam ativas para novas conclusões.

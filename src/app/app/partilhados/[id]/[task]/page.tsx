@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { readTeam, teamTaskSchema } from "@/lib/team";
 import { priorityLabels, statusLabels } from "@/lib/tasks";
-import { MemberField, TeamFeedback, TeamFields, teamDate, teamRoot } from "../../ui";
+import { MemberField, TeamAction, TeamFeedback, TeamFields, teamDate, teamRoot } from "../../ui";
 import { TeamForm } from "../../form";
 
 export default async function SharedTask({ params, searchParams }: {
@@ -14,12 +14,14 @@ export default async function SharedTask({ params, searchParams }: {
   if (!z.tuple([z.uuid(), z.uuid()]).safeParse([id, task]).success) notFound();
   const { actor, data } = await readTeam(teamTaskSchema, id, task);
   const t = data.task;
+  const blocked = data.dependencies.some(dependency => dependency.status !== "done");
 
   return <>
     <Link href={`${teamRoot}/${id}`} prefetch={false}>← {data.name}</Link>
     <div className="team-heading"><h1>{t.title}</h1>
       <p>{statusLabels[t.status]} · Prioridade {priorityLabels[t.priority]}
         {t.due_date && ` · Prazo ${t.due_date}`}</p>
+      {blocked && <p className="notice">Conclua os pré-requisitos antes de concluir esta tarefa.</p>}
       {!data.can_edit && <p className="notice">Esta tarefa está disponível para consulta.</p>}
     </div>
     <TeamFeedback value={query.estado} />
@@ -45,6 +47,30 @@ export default async function SharedTask({ params, searchParams }: {
       <h2>Notas</h2><p className="team-text">{t.notes || "Sem notas."}</p>
       <p>Responsável: {data.members.find(member => member.id === t.assignee_id)?.name ?? "Ninguém"}</p>
     </section>}
+    <section className="panel team-panel">
+      <h2>Dependências</h2>
+      {data.dependencies.length ? <ul className="team-list">{data.dependencies.map(dependency => (
+        <li key={dependency.id}>
+          <div><Link href={`${teamRoot}/${id}/${dependency.id}`} prefetch={false}>{dependency.title}</Link>
+            <br /><small>{statusLabels[dependency.status]}</small></div>
+          {data.can_edit && <TeamAction actor={actor} operation="remove_dependency" target={task} project={id} task={task}
+            label="Remover dependência">
+            <input type="hidden" name="related" value={dependency.id} />
+            <input type="hidden" name="revision" value={t.revision} />
+          </TeamAction>}
+        </li>
+      ))}</ul> : <p>Sem pré-requisitos.</p>}
+      {data.can_edit && data.candidates.length > 0 && <TeamForm label="Adicionar dependência">
+        <TeamFields actor={actor} operation="add_dependency" target={task} project={id} task={task} />
+        <input type="hidden" name="revision" value={t.revision} />
+        <label>Pré-requisito<select name="related" defaultValue="" required>
+          <option value="">Escolher tarefa</option>
+          {data.candidates.map(candidate => <option key={candidate.id} value={candidate.id}>
+            {candidate.title} · {statusLabels[candidate.status]}
+          </option>)}
+        </select></label>
+      </TeamForm>}
+    </section>
     <section id="comentarios" className="panel team-panel">
       <h2>Comentários</h2>
       {data.comments.length ? <ul className="team-comments">{data.comments.map(comment => (
