@@ -83,9 +83,11 @@ function serverMobileNavigationSnapshot() {
 export function Dashboard({
   initial,
   serverToday,
+  children,
 }: {
   initial: Workspace;
   serverToday: string;
+  children?: React.ReactNode;
 }) {
   const basic = initial.subscription?.plan === "basic";
   const cloud = !!initial.user && !basic;
@@ -679,6 +681,7 @@ export function Dashboard({
           </div>
         </header>
         <main id="conteudo" className="dashboard-main">
+          {children}
           <div className="dashboard-heading">
             <div>
               <p className="eyebrow">

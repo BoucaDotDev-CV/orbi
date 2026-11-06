@@ -2,8 +2,10 @@ import "server-only";
 import { createClient } from "./supabase/server";
 import { loadSubscription } from "./subscriptions";
 import { taskSchema, type Task, type Project } from "./tasks";
+import { activeCampaignSchema, type ActiveCampaign } from "./campaigns";
+
 export async function loadWorkspace(archive = false) {
-  const empty = { tasks: [] as Task[], projects: [] as Project[], categories: [] as string[] };
+  const empty = { tasks: [] as Task[], projects: [] as Project[], categories: [] as string[], campaigns: [] as ActiveCampaign[] };
   const client = await createClient();
   if (!client)
     return {
@@ -26,14 +28,18 @@ export async function loadWorkspace(archive = false) {
           ? "Não foi possível contactar a conta. Pode usar a versão local."
           : null,
     };
-  const subscription = await loadSubscription(client, user.id);
+  const [subscription, campaigns] = await Promise.all([
+    loadSubscription(client, user.id),
+    archive ? [] : client.rpc("orbi_active_campaigns").abortSignal(AbortSignal.timeout(1200)).then(({ data, error }) =>
+      error ? [] : activeCampaignSchema.array().safeParse(data).data ?? []),
+  ]);
   const account = {
     id: user.id,
     email: user.email ?? "",
     name: typeof user.user_metadata?.name === "string" ? user.user_metadata.name.slice(0, 60) : "",
   };
   if (!subscription || (subscription.plan === "basic" && !archive)) {
-    return { user: account, subscription, ...empty,
+    return { user: account, subscription, ...empty, campaigns,
       error: subscription ? null : "Não foi possível confirmar o plano. Atualize a página para aceder à conta." };
   }
   const [tasks, projects, categories] = await Promise.all([
@@ -62,6 +68,7 @@ export async function loadWorkspace(archive = false) {
   return {
     user: account,
     subscription,
+    campaigns,
     tasks: parsed.success ? parsed.data : [],
     projects: (projects.data ?? []) as Project[],
     categories: (categories.data ?? []).map((c) => c.name as string),

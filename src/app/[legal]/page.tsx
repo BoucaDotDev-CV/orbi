@@ -41,7 +41,7 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
       ],
       [
         "Conta e pedidos relativos a dados",
-        "O fluxo de eliminação integral da conta ainda não está implementado. Neste protótipo, o operador da instância Supabase deve tratar pedidos de acesso, retificação ou eliminação da conta. O canal de contacto deve ser definido antes de disponibilização pública.",
+        "Pode registar pedidos de acesso, exportação ou eliminação em Privacidade da conta. A exportação fica disponível à própria conta após verificação de identidade. A execução da eliminação depende da aprovação da política de retenção pelo operador.",
       ],
     ],
   },

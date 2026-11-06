@@ -146,3 +146,20 @@
 .admin-reference {
   overflow-wrap: anywhere;
 }
+
+.phase-fields { display: grid; width: 100%; gap: .75rem; }
+.phase-fields > label { max-width: 40rem; }
+.phase-fields textarea, .admin-panel textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: .6rem;
+  max-width: 100%;
+}
+.phase-fields + .btn, .admin-panel .admin-inline + .admin-inline { margin-top: .5rem; }
+.campaign-preview { display: grid; gap: 1rem; }
+.campaign-preview-mobile { width: min(100%, 24.375rem); }
+.campaign-preview-popup { background: var(--line); padding: .75rem; border-radius: .75rem; }
+.campaign-preview-popup .panel { padding: .5rem; }

@@ -45,6 +45,7 @@ export default async function AdminDetail({ params, searchParams }: {
         {a.synthetic && <div><dt>Relógio de teste</dt><dd>{dateLabel(a.sandbox_at)}</dd></div>}
       </dl>
       {!billing && hasRole(roles, "billing") && <Link href={`/admin/subscricoes/${a.id}`}>Abrir subscrição</Link>}
+      {!a.synthetic && hasRole(roles, "privacy") && <p><Link href={`/admin/privacidade?conta=${a.id}`}>Pedidos de privacidade</Link></p>}
     </section>
     {detail.quota && <section className="panel admin-panel"><h2>Utilização da conta</h2>
       <dl className="admin-metadata">
