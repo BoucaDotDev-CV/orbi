@@ -41,7 +41,7 @@ export function Checkout({
           <p>{selection.plan === "basic"
             ? "A edição passa para este navegador. Os dados sincronizados continuam disponíveis para consulta e exportação no arquivo da conta."
             : "Pode editar e sincronizar os seus projetos, categorias personalizadas, checklists e tarefas recorrentes."}</p>
-          {selection.plan === "ultra" && <p>A colaboração Ultra está em desenvolvimento.</p>}
+          {selection.plan === "ultra" && <p>O Ultra permite colaborar em projetos partilhados, com tarefas atribuídas, comentários e anexos privados.</p>}
           {accountEmail && <p>Conta: <strong>{accountEmail}</strong></p>}
           {feedback === "conflito" && <p className="error-message" role="alert">
             O plano mudou entretanto. Reveja o estado atual e confirme novamente.

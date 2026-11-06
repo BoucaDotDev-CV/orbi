@@ -81,7 +81,7 @@ O script de desenvolvimento aceita os argumentos habituais de Next e os argument
 ## Limites deliberados
 
 - A escolha de plano controla as funcionalidades da conta e é demonstrativa. Os preços são de referência. Os documentos, as renovações e os movimentos do painel são simulados.
-- A colaboração Ultra, anexos, comentários, menções, lembretes/notificações, automatizações, dependências e backups agendados não estão implementados. O Kanban existente organiza as tarefas pessoais.
+- O espaço pessoal e os projetos partilhados têm quadros separados. Automatizações, dependências, lembretes externos e backups agendados pertencem a fases posteriores.
 - Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
 - Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
 - Sem JavaScript, a informação pública, os links e os formulários de Auth continuam acessíveis; a área interativa e o modo local requerem JavaScript. Não há service worker, fila offline de alterações nem envio de newsletters.
@@ -126,3 +126,14 @@ Aplique `supabase/migrations/20261106105026_orbi_operations_billing.sql` no Supa
    ```
 
 Defina opcionalmente `ORBI_RELEASE_SHA` e `ORBI_COOLIFY_URL` no ambiente do servidor para identificar a versão e disponibilizar o acesso ao Coolify em **Operações**. A saúde da aplicação, a validação da sessão e a resposta da Data API são sinais separados. A entrega SMTP aparece como «Sem dados» enquanto não houver uma fonte de telemetria.
+
+
+## Colaboração Ultra
+
+Aplique `supabase/migrations/20261106120953_orbi_ultra_collaboration.sql` depois da migração do painel administrativo e antes de publicar a app. O espaço de equipa abre em **A minha Orbi → Projetos partilhados**.
+
+- Uma conta Ultra pode criar projetos e convidar editores ou leitores pelo email da conta Orbi. O destinatário encontra o convite em **Convites recebidos** depois de confirmar esse email. Os convites são internos à app e expiram em sete dias.
+- O dono e os editores podem colaborar enquanto as respetivas contas e a do dono estiverem no Ultra. Leitores e participantes que desçam de plano mantêm consulta enquanto tiverem acesso. Um dono fora do Ultra pode revogar acessos ou propor a transferência para um participante Ultra que aceite.
+- O Kanban apresenta 15 cartões por coluna e página. O progresso do grupo inclui o total do projeto, incluindo tarefas fora da página do Kanban. As tarefas partilhadas têm responsáveis, comentários e menções na caixa interna.
+- Cada anexo tem até 512 KiB, com máximo de cinco por tarefa e 8 MiB por projeto. Os ficheiros ficam na base de dados privada e são descarregados através de uma rota que verifica a participação em cada pedido. Os anexos são servidos como download.
+- Cada conta pode participar em até 50 projetos. Um projeto admite até 20 participantes, incluindo o dono, 20 convites pendentes e 500 tarefas. Cada tarefa admite 100 comentários.

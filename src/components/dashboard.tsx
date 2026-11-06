@@ -605,6 +605,11 @@ export function Dashboard({
           )}
         </nav>
         </>}
+        {initial.user && <nav aria-label="Colaboração">
+          <Link className="settings-link" href="/app/partilhados" prefetch={false}>
+            <Icon name="layers" /> Projetos partilhados
+          </Link>
+        </nav>}
         <div className="sidebar-bottom">
           <div className="sidebar-promo">
             <span className="eyebrow">UM PASSO DE CADA VEZ</span>
