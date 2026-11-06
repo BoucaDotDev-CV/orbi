@@ -5,10 +5,12 @@ export function Modal({
   title,
   onClose,
   children,
+  getReturnFocus,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  getReturnFocus?: () => HTMLElement | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -18,9 +20,11 @@ export function Modal({
     dialog?.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
     return () => {
       dialog?.close();
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+      const target = getReturnFocus?.();
+      if (target?.isConnected) target.focus();
+      else if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
-  }, []);
+  }, [getReturnFocus]);
   return (
     <dialog
       ref={ref}
