@@ -34,6 +34,7 @@ export const config = {
     "/registar",
     "/recuperar",
     "/conta/:path*",
+    "/planos/pagamento",
     "/auth/:path*",
   ],
 };

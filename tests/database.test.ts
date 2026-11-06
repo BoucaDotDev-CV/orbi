@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
+import { planPrice, type PlanSelection } from "../src/lib/plans.ts";
 import { PGlite } from "@electric-sql/pglite";
 const userA = "11111111-1111-4111-8111-111111111111";
 const userB = "22222222-2222-4222-8222-222222222222";
+const newUser = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const project = "33333333-3333-4333-8333-333333333333";
 const taskId = "44444444-4444-4444-8444-444444444444";
 async function createDatabase() {
@@ -14,8 +16,14 @@ async function createDatabase() {
     );
     const migrations = new URL("../supabase/migrations/", import.meta.url);
     for (const name of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+      if (name.endsWith("_orbi_account_plans.sql")) {
+        for (const id of [userA, userB]) {
+          await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);insert into public.orbi_tasks(user_id,title) values('${id}','Existing workspace');reset role;`);
+        }
+      }
       await db.exec(await readFile(new URL(name, migrations), "utf8"));
     }
+    await db.exec(`select set_config('request.jwt.claim.sub','',false);delete from public.orbi_tasks where title='Existing workspace';insert into auth.users values('${newUser}');`);
     return db;
   } catch (error) {
     await db.close();
@@ -215,6 +223,77 @@ test("category deletion is enforced by RPC and direct DELETE, with ownership and
     assert.equal((await db.query("select id from public.orbi_categories where user_id=$1", [userB])).rows.length, 2);
     await db.exec("set role anon;");
     await assert.rejects(db.query("select public.orbi_delete_category('Saúde')"), /permission denied/);
+  } finally {
+    await db.close();
+  }
+});
+
+test("plan transitions preserve the archive and enforce workspace permissions", async () => {
+  const db = await createDatabase();
+  const plan = async (selection: PlanSelection, version: number, key: string) =>
+    (await db.query<{ result: string }>(
+      "select public.orbi_change_plan($1,$2,$3,$4) as result",
+      [selection.plan, selection.period, version, key],
+    )).rows[0].result;
+  const subscription = () => db.query<{ plan: string; courtesy: boolean; amount_cents: number; version: number }>(
+    "select plan, courtesy, amount_cents, version from public.orbi_subscriptions",
+  );
+  const basic = { plan: "basic", period: "free" } as const;
+  const pro = { plan: "pro", period: "annual" } as const;
+  const ultra = { plan: "ultra", period: "monthly" } as const;
+  const annualUltra = { plan: "ultra", period: "annual" } as const;
+  const monthlyPro = { plan: "pro", period: "monthly" } as const;
+
+  try {
+    const prices = await db.query<{ plan: string; period: string; amount_cents: number }>(
+      "select plan,period,amount_cents from orbi_private.plan_prices",
+    );
+    assert.equal(prices.rows.length, 5);
+    for (const selection of [basic, pro, ultra, annualUltra, monthlyPro]) {
+      assert.equal(prices.rows.find(({ plan, period }) => plan === selection.plan && period === selection.period)?.amount_cents,
+        planPrice(selection));
+    }
+    await db.exec("set role anon;");
+    await assert.rejects(plan(pro, 0, project), /permission denied/);
+    await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${userA}',false);`);
+    assert.deepEqual((await subscription()).rows, [{ plan: "pro", courtesy: true, amount_cents: 0, version: 0 }]);
+
+    await db.exec(`insert into public.orbi_tasks(id,user_id,title,recurrence) values('${taskId}','${userA}','Arquivo privado','weekly');`);
+    assert.equal(await plan(basic, 0, project), "changed");
+    assert.equal(await plan(basic, 0, project), "replayed");
+    assert.equal(await plan(ultra, 0, taskId), "conflict");
+    assert.equal(await plan(ultra, 1, project), "conflict");
+    assert.deepEqual((await subscription()).rows, [{ plan: "basic", courtesy: false, amount_cents: 0, version: 1 }]);
+    assert.equal((await db.query("select title from public.orbi_tasks")).rows.length, 1);
+    for (const statement of [
+      `update public.orbi_tasks set title='Blocked' where id='${taskId}'`,
+      `delete from public.orbi_tasks where id='${taskId}'`,
+      `insert into public.orbi_projects(user_id,name) values('${userA}','Blocked')`,
+      `insert into public.orbi_categories(user_id,name) values('${userA}','Blocked')`,
+      `select public.orbi_complete_task('${taskId}')`,
+    ]) await assert.rejects(db.query(statement), /ORBI_CLOUD_PLAN_REQUIRED/);
+    await assert.rejects(db.query("update public.orbi_subscriptions set plan='ultra'"), /permission denied/);
+    await assert.rejects(db.query("delete from public.orbi_plan_changes"), /permission denied/);
+    await assert.rejects(db.query("select * from orbi_private.plan_prices"), /permission denied/);
+    assert.equal((await db.query("select version from public.orbi_plan_changes")).rows.length, 1);
+
+    assert.equal(await plan(pro, 1, taskId), "changed");
+    assert.equal(await plan(pro, 1, taskId), "replayed");
+    assert.equal(await plan(ultra, 2, newUser), "changed");
+    assert.equal(await plan(pro, 1, taskId), "replayed");
+    assert.deepEqual((await subscription()).rows, [{ plan: "ultra", courtesy: false, amount_cents: 1000, version: 3 }]);
+    await db.query("select public.orbi_complete_task($1)", [taskId]);
+    assert.equal((await db.query("select title from public.orbi_tasks")).rows.length, 2);
+
+    await db.exec(`select set_config('request.jwt.claim.sub','${newUser}',false);`);
+    assert.deepEqual((await subscription()).rows, []);
+    assert.deepEqual((await db.query("select version from public.orbi_plan_changes")).rows, []);
+    assert.deepEqual((await db.query("select title from public.orbi_tasks")).rows, []);
+    await assert.rejects(db.query("insert into public.orbi_tasks(user_id,title) values($1,'Blocked')", [newUser]), /ORBI_CLOUD_PLAN_REQUIRED/);
+    assert.equal(await plan(basic, 0, project), "unchanged");
+    assert.equal(await plan(pro, 0, project), "changed");
+    assert.deepEqual((await subscription()).rows, [{ plan: "pro", courtesy: false, amount_cents: 4788, version: 1 }]);
+    await db.query("insert into public.orbi_tasks(user_id,title) values($1,'Synced')", [newUser]);
   } finally {
     await db.close();
   }

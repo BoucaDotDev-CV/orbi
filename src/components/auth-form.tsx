@@ -1,19 +1,30 @@
 import Link from "next/link";
 import { authenticate } from "@/app/auth/actions";
 import { getAuthFeedback, type AuthMode } from "@/lib/auth-feedback";
+import { planNames, planQuery, type PlanSelection } from "@/lib/plans";
 import { AuthSubmit } from "./auth-submit";
 export function AuthForm({
   mode,
   configured,
   feedbackCode,
+  selection,
 }: {
   mode: AuthMode;
   configured: boolean;
   feedbackCode?: string | string[];
+  selection: PlanSelection | null;
 }) {
   const state = getAuthFeedback(feedbackCode);
+  const suffix = selection ? `?${planQuery(selection)}` : "";
   return (
     <form action={authenticate.bind(null, mode)} className="auth-form">
+      {selection && (
+        <>
+          <input type="hidden" name="plan" value={selection.plan} />
+          <input type="hidden" name="period" value={selection.period} />
+          <p className="notice">Poderá confirmar o plano Orbi {planNames[selection.plan]} depois de entrar.</p>
+        </>
+      )}
       {!configured && (
         <p className="notice">
           A ligação à conta estará disponível em breve. Já pode{" "}
@@ -87,11 +98,11 @@ export function AuthForm({
       <p className="auth-switch">
         {mode === "login" ? (
           <>
-            Ainda não tem conta? <Link href="/registar">Registe-se</Link>
+            Ainda não tem conta? <Link href={`/registar${suffix}`}>Registe-se</Link>
           </>
         ) : mode === "register" ? (
           <>
-            Já tem conta? <Link href="/entrar">Entrar</Link>
+            Já tem conta? <Link href={`/entrar${suffix}`}>Entrar</Link>
           </>
         ) : (
           <Link href="/entrar">Voltar ao início de sessão</Link>

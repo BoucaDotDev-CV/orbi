@@ -11,6 +11,7 @@ import { Modal } from "./modal";
 import { Icon } from "./icon";
 export function TaskEditor({
   task,
+  basic,
   projects,
   categories,
   onClose,
@@ -21,6 +22,7 @@ export function TaskEditor({
   projectId,
 }: {
   task: Task | null;
+  basic: boolean;
   projects: Project[];
   categories: string[];
   onClose: () => void;
@@ -54,7 +56,7 @@ export function TaskEditor({
             priority: f.get("priority"),
             due_date: f.get("due_date") || null,
             project_id: f.get("project_id") || null,
-            recurrence: f.get("recurrence"),
+            recurrence: f.get("recurrence") ?? "none",
             checklist,
           });
           if (!input.success) {
@@ -101,7 +103,7 @@ export function TaskEditor({
               defaultValue={task?.due_date ?? defaultDate}
             />
           </label>
-          <label>
+          {!basic && <label>
             Projeto
             <select
               name="project_id"
@@ -114,8 +116,9 @@ export function TaskEditor({
                 </option>
               ))}
             </select>
-          </label>
+          </label>}
         </div>
+        {!basic && <>
         <label>
           Repetir
           <select name="recurrence" defaultValue={task?.recurrence ?? "none"}>
@@ -127,6 +130,7 @@ export function TaskEditor({
         <p className="field-hint">
           Ao concluir uma tarefa recorrente, é criada a próxima ocorrência.
         </p>
+        </>}
         <label>
           Notas
           <textarea
@@ -137,7 +141,7 @@ export function TaskEditor({
             rows={3}
           />
         </label>
-        <fieldset className="checklist-editor">
+        {!basic && <fieldset className="checklist-editor">
           <legend>
             Pequenos passos <span className="muted">(opcional)</span>
           </legend>
@@ -196,7 +200,7 @@ export function TaskEditor({
               Adicionar
             </button>
           </div>
-        </fieldset>
+        </fieldset>}
         {(error || saveError) && (
           <p className="error-message" role="alert">
             {error || saveError}

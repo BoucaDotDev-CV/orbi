@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { loadSubscription } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/server";
 import { backupSchema, defaultCategories, taskDetails, taskPatch } from "@/lib/tasks";
 async function session() {
@@ -11,6 +12,10 @@ async function session() {
     error,
   } = await client.auth.getUser();
   if (error || !user) throw Error("Entre na sua conta para continuar.");
+  const subscription = await loadSubscription(client, user.id);
+  if (!subscription || subscription.plan === "basic") {
+    throw Error("A edição na conta está indisponível. Confirme o plano em O meu plano.");
+  }
   return { client, user };
 }
 function message(error: unknown) {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAppOrigin } from "@/lib/app-url";
+import { pendingPlanCookie, pendingPlanPath } from "@/lib/plans";
 export async function GET(request: NextRequest) {
   const hash = request.nextUrl.searchParams.get("token_hash");
   const type = request.nextUrl.searchParams.get("type");
@@ -8,13 +9,12 @@ export async function GET(request: NextRequest) {
     const client = await createClient();
     if (client) {
       const { error } = await client.auth.verifyOtp({ token_hash: hash, type });
-      if (!error)
-        return NextResponse.redirect(
-          new URL(
-            type === "recovery" ? "/conta/password" : "/app",
-            getAppOrigin(),
-          ),
-        );
+      if (!error) {
+        const next = type === "recovery" ? "/conta/password" : pendingPlanPath(request.cookies.get(pendingPlanCookie)?.value);
+        const response = NextResponse.redirect(new URL(next, getAppOrigin()));
+        if (type !== "recovery") response.cookies.set(pendingPlanCookie, "", { path: "/auth", maxAge: 0 });
+        return response;
+      }
     }
   }
   return NextResponse.redirect(

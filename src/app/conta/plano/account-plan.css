@@ -1,0 +1,27 @@
+.account-plan {
+  max-width: 850px;
+}
+.account-plan-panel {
+  margin-block: 20px;
+  padding: clamp(18px, 4vw, 32px);
+}
+.account-plan-panel h2 {
+  margin-block: 0 12px;
+}
+.account-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.account-plan-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.account-plan-list > li:last-child {
+  border-bottom: 0;
+}

@@ -3,6 +3,7 @@ import { Header, Footer } from "./site-shell";
 import "@/app/auth.css";
 import { AuthForm } from "./auth-form";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { planFromQuery } from "@/lib/plans";
 import { Icon } from "./icon";
 import type { AuthMode, AuthSearchParams } from "@/lib/auth-feedback";
 
@@ -13,7 +14,8 @@ export async function AuthPage({
   mode: AuthMode;
   searchParams: AuthSearchParams;
 }) {
-  const { estado } = await searchParams;
+  const { estado, plano, periodo } = await searchParams;
+  const selection = mode === "login" || mode === "register" ? planFromQuery(plano, periodo) : null;
   const text = {
     login: ["Bom vê-lo por aqui.", "Entre e continue de onde ficou."],
     register: [
@@ -61,6 +63,7 @@ export async function AuthPage({
             mode={mode}
             configured={!!supabaseConfig()}
             feedbackCode={estado}
+            selection={selection}
           />
         </section>
       </main>

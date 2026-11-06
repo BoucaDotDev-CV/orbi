@@ -1,114 +1,84 @@
-"use client";
-import { useState } from "react";
 import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import { changePlan } from "@/app/conta/plan-actions";
+import { euro, periodNames, planNames, planPrice, planQuery, type PlanSelection } from "@/lib/plans";
+import type { Subscription } from "@/lib/subscriptions";
+import { AuthSubmit } from "./auth-submit";
 import { Icon } from "./icon";
+
 export function Checkout({
-  plan,
-  annual,
+  selection, subscription, accountEmail, accountId, configured, feedback,
 }: {
-  plan: "pro" | "ultra";
-  annual: boolean;
+  selection: PlanSelection;
+  subscription: Subscription | null;
+  accountEmail: string | null;
+  accountId: string | null;
+  configured: boolean;
+  feedback: string | string[] | undefined;
 }) {
-  const [complete, setComplete] = useState(false);
-  const [error, setError] = useState("");
-  const title = plan === "pro" ? "Pro" : "Ultra";
-  const price =
-    plan === "pro" ? (annual ? "47,88" : "5,00") : annual ? "95,88" : "10,00";
+  const title = planNames[selection.plan];
+  const price = planPrice(selection);
+  const active = subscription && !subscription.courtesy && subscription.plan === selection.plan
+    && subscription.period === selection.period;
   return (
     <>
-      <Link href="/planos" className="back-link">
-        ← Voltar aos planos
+      <Link href={accountEmail !== null ? "/conta/plano" : "/planos"} className="back-link">
+        ← {accountEmail !== null ? "Voltar ao meu plano" : "Voltar aos planos"}
       </Link>
       <div className="page-heading">
         <div>
-          <h1>
-            {complete
-              ? "Mais espaço para os seus projetos."
-              : "Experimentar a subscrição"}
-          </h1>
-          <p aria-live="polite">
-            {complete
-              ? "O seu plano de demonstração está pronto."
-              : "Está a um passo de dar mais espaço aos seus projetos."}
-          </p>
+          <h1>Confirmar plano Orbi {title}</h1>
+          <p>O plano entra em vigor assim que confirmar a alteração.</p>
         </div>
       </div>
       <div className="checkout-grid">
         <section className="panel checkout-info">
-          <span className="large-icon">
-            <Icon name={complete ? "check" : "layers"} size={40} />
-          </span>
-          <p className="eyebrow">ORBI {title.toUpperCase()} · DEMONSTRAÇÃO</p>
-          <h2>
-            {complete
-              ? "Tudo pronto para começar."
-              : "O próximo passo começa aqui."}
-          </h2>
-          <p>
-            Experimente a organização por projetos, as categorias personalizadas
-            e as tarefas recorrentes.
-          </p>
-          <div className="notice">
-            Não é necessário cartão. Esta simulação não cria uma subscrição, não
-            faz cobranças e guarda a escolha apenas neste navegador.
-          </div>
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
-          {complete ? (
-            <Link className="btn" href="/app">
-              Ir para a minha Orbi <Icon name="arrow" />
-            </Link>
-          ) : (
-            <button
-              className="btn"
-              onClick={() => {
-                try {
-                  localStorage.setItem("orbi:prototype:plan", plan);
-                  setError("");
-                  setComplete(true);
-                } catch {
-                  setError(
-                    "Não foi possível guardar a escolha neste navegador. Verifique o armazenamento e tente novamente.",
-                  );
-                }
-              }}
-            >
-              Ativar demonstração <Icon name="arrow" />
-            </button>
-          )}
+          <span className="large-icon"><Icon name="layers" size={40} /></span>
+          <p className="eyebrow">ORBI {title.toUpperCase()} · SIMULAÇÃO</p>
+          <h2>{active ? "Este é o seu plano atual." : "O que muda no seu espaço"}</h2>
+          <p>{selection.plan === "basic"
+            ? "A edição passa para este navegador. Os dados sincronizados continuam disponíveis para consulta e exportação no arquivo da conta."
+            : "Pode editar e sincronizar os seus projetos, categorias personalizadas, checklists e tarefas recorrentes."}</p>
+          {selection.plan === "ultra" && <p>A colaboração Ultra está em desenvolvimento.</p>}
+          {accountEmail && <p>Conta: <strong>{accountEmail}</strong></p>}
+          {feedback === "conflito" && <p className="error-message" role="alert">
+            O plano mudou entretanto. Reveja o estado atual e confirme novamente.
+          </p>}
+          {(feedback === "indisponivel" || (accountEmail !== null && !subscription)) &&
+            <p className="error-message" role="alert">Não foi possível confirmar o estado da conta. Atualize a página e tente novamente.</p>}
+          <div className="notice">Simulação · sem cobrança. Pode voltar a mudar de plano quando quiser.</div>
+          {subscription && accountId && !active ? (
+            <form action={changePlan}>
+              <input type="hidden" name="plan" value={selection.plan} />
+              <input type="hidden" name="period" value={selection.period} />
+              <input type="hidden" name="account" value={accountId} />
+              <input type="hidden" name="version" value={subscription.version} />
+              <input type="hidden" name="operation" value={randomUUID()} />
+              <AuthSubmit mode="plan" configured />
+            </form>
+          ) : active ? (
+            <Link className="btn" href="/app">Ir para a minha Orbi <Icon name="arrow" /></Link>
+          ) : accountEmail === null && configured ? (
+            <Link className="btn" href={`/entrar?${planQuery(selection)}`}>Entrar para confirmar <Icon name="arrow" /></Link>
+          ) : !configured ? (
+            <Link className="btn" href="/app">Experimentar a Orbi sem conta <Icon name="arrow" /></Link>
+          ) : null}
         </section>
         <aside className="panel order-summary">
-          <h2>Resumo da subscrição</h2>
+          <h2>Resumo da alteração</h2>
+          {subscription && <p>Plano atual: {planNames[subscription.plan]}{subscription.courtesy ? " de cortesia" : ""}</p>}
           <div className="summary-plan">
             <strong>Orbi {title}</strong>
-            <span className="tag personal">{annual ? "Anual" : "Mensal"}</span>
-            <Link href="/planos">Alterar plano</Link>
+            <span className="tag personal">{periodNames[selection.period]}</span>
+            <Link href="/planos">Comparar planos</Link>
           </div>
-          {[
-            "Projetos e listas",
-            "Categorias personalizadas",
-            "Tarefas recorrentes",
-          ].map((x) => (
-            <p key={x} className="check-line">
-              <Icon name="check" />
-              {x}
-            </p>
-          ))}
           <div className="summary-line">
-            <span>Preço de referência {annual ? "anual" : "mensal"}</span>
-            <span>{price} €</span>
+            <span>Preço de referência</span>
+            <span>{euro(price)}</span>
           </div>
           <div className="summary-total">
-            <span>Total a pagar hoje</span>
-            <strong>0,00 €</strong>
-          </div>
-          <p className="muted">Protótipo gratuito · sem cobrança</p>
-          <div className="lime-note">
-            <Icon name="check" size={16} />
-            Sem dados de pagamento
+            <span>Cobrança real</span>
+            <strong>{euro(0)}</strong>
           </div>
         </aside>
       </div>

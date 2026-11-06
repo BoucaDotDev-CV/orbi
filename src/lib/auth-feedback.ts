@@ -1,5 +1,5 @@
 export type AuthMode = "login" | "register" | "reset" | "password";
-export type AuthSearchParams = Promise<{ estado?: string | string[] }>;
+export type AuthSearchParams = Promise<{ estado?: string | string[]; plano?: string | string[]; periodo?: string | string[] }>;
 
 export const authPaths: Record<AuthMode, string> = {
   login: "/entrar",
