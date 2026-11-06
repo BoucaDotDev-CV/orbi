@@ -1,0 +1,21 @@
+.campaign-message {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.campaign-message h2, .campaign-message p { margin: 0; }
+.campaign-message p { white-space: pre-wrap; }
+.campaign-banner { margin-bottom: 1rem; border-inline-start: 4px solid var(--action); }
+.campaign-popup {
+  box-sizing: border-box;
+  max-width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: .75rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.campaign-popup::backdrop { background: rgb(0 0 0 / .55); }

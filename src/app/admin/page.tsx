@@ -1,14 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { z } from "zod";
 import { adminFilters, adminSession, hasRole, overviewSchema, readAdmin, type RawAdminFilters } from "@/lib/admin";
 import { euro } from "@/lib/plans";
 import { Feedback, PageHeading } from "./ui";
+import { readPhaseFive } from "./phase-five-data";
 
 export default async function Overview({ searchParams }: { searchParams: Promise<RawAdminFilters> }) {
   const query = await searchParams;
   const filters = adminFilters(query);
   const { roles } = await adminSession();
-  const data = await readAdmin("overview", overviewSchema, filters);
+  if (!(roles.includes("owner") || roles.some(role => role === "support" || role === "operations" || role === "billing" || role === "auditor"))) {
+    redirect(hasRole(roles, "privacy") ? "/admin/privacidade" : "/admin/campanhas");
+  }
   const sandbox = filters.cohort === "sandbox";
+  const [data, pending] = await Promise.all([readAdmin("overview", overviewSchema, filters),
+    !sandbox && hasRole(roles, "privacy") ? readPhaseFive("privacy", "orbi_privacy_read", { scope: "pending" }, z.number().int().nonnegative()) : null]);
   const days = String(filters.days);
   const suffix = `dias=${days}&ambiente=${sandbox ? "teste" : "orbi"}`;
   const users = !sandbox && hasRole(roles, "support") ? "/admin/utilizadores" : null;
@@ -47,7 +54,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         {([["basic", "Básico", data.basic], ["pro", "Pro", data.pro], ["ultra", "Ultra", data.ultra]] as const).map(([plan, label, total]) => (
           <div key={plan}><dt>{label}</dt><dd>{usersOrBilling ? <Link href={`${usersOrBilling}?plano=${plan}&${suffix}`}>{total}<span className="sr-only"> contas</span></Link> : total}</dd></div>
         ))}
-        <div><dt>Pedidos de privacidade</dt><dd>Sem dados</dd></div>
+        {pending !== null && <div><dt>Pedidos de privacidade pendentes</dt>
+          <dd><Link href="/admin/privacidade?estado=pendentes">{pending}<span className="sr-only"> pedidos</span></Link></dd></div>}
       </dl>
     </section>
   </>;

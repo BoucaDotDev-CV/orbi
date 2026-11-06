@@ -101,6 +101,9 @@ function reasonLabel(reason: string) {
     sandbox_only: "Operação reservada a contas de teste", no_due_cycle: "Ciclo indisponível",
     invalid_plan: "Plano já em vigor", invoice_unavailable: "Documento indisponível",
     refund_limit: "Limite de reembolso", invalid_invoice_state: "Estado incompatível",
+    disabled: "Eliminação desativada", owned_projects: "Propriedade por transferir",
+    operator_access: "Conta com permissões administrativas", identity: "Verificação de identidade necessária",
+    retry: "Execução revertida, pode retomar",
   };
   return reasons[reason] ?? "Sem detalhe";
 }

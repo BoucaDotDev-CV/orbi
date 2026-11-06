@@ -5,13 +5,15 @@ import { z } from "zod";
 import { billingDate, invoiceSchema } from "./billing";
 import { createClient } from "./supabase/server";
 
-export const roleSchema = z.enum(["owner", "support", "operations", "billing", "auditor"]);
+export const roleSchema = z.enum(["owner", "support", "operations", "billing", "auditor", "privacy", "campaigns"]);
 export type AdminRole = z.infer<typeof roleSchema>;
 export const adminAreas = {
   utilizadores: { label: "Utilizadores", role: "support" },
   operacoes: { label: "Operações", role: "operations" },
   auditoria: { label: "Auditoria", role: "auditor" },
   subscricoes: { label: "Subscrições", role: "billing" },
+  privacidade: { label: "Privacidade", role: "privacy" },
+  campanhas: { label: "Campanhas", role: "campaigns" },
 } as const;
 
 export function hasRole(roles: AdminRole[], role: AdminRole) {
@@ -71,10 +73,17 @@ export const operationLabels = {
   probe: "Verificar Data API", create: "Criar conta de teste", change: "Mudar plano",
   advance: "Renovar", decline: "Simular falha", retry: "Repetir pagamento",
   refund: "Reembolsar", renew_due: "Processar renovações vencidas",
+  privacy_claim: "Assumir pedido de privacidade", privacy_release: "Libertar pedido de privacidade",
+  privacy_note: "Atualizar nota de privacidade", privacy_verify: "Verificar identidade do titular",
+  privacy_prepare: "Preparar pedido de privacidade", privacy_complete: "Executar pedido de privacidade",
+  privacy_refuse: "Recusar pedido de privacidade",
+  campaign_create: "Criar campanha", campaign_save: "Editar campanha", campaign_publish: "Publicar campanha",
+  campaign_pause: "Pausar campanha", campaign_test: "Registar teste de newsletter",
 } as const;
 export const adminOperation = z.enum(["probe", "create", "change", "advance", "decline", "retry", "refund", "renew_due"]);
+const auditOperation = z.enum(Object.keys(operationLabels) as (keyof typeof operationLabels)[]);
 export const eventsSchema = z.object({
-  request_id: z.uuid(), actor: z.uuid().nullable(), subject: z.uuid().nullable(), action: adminOperation,
+  request_id: z.uuid(), actor: z.uuid().nullable(), subject: z.uuid().nullable(), action: auditOperation,
   occurred_at: billingDate, result: z.enum(["done", "rejected"]), reason: z.string(),
 }).array();
 export type AuditEvents = z.infer<typeof eventsSchema>;
@@ -96,7 +105,7 @@ export function adminFilters(query: RawAdminFilters) {
     renewal: query.renovacao === "true" ? "true" : undefined,
     near: query.quota === "true" ? "true" : undefined,
     failures: query.falhas === "true" ? "true" : undefined,
-    action: adminOperation.safeParse(query.acao).data,
+    action: auditOperation.safeParse(query.acao).data,
     id: z.uuid().safeParse(query.conta).data,
     actor: z.uuid().safeParse(query.operador).data,
     reference: z.uuid().safeParse(query.referencia).data,

@@ -630,3 +630,185 @@ test("Ultra dependencies and automations are project-scoped, atomic and safe to 
     await db.close();
   }
 });
+
+test("campaigns enforce role, schedule, segments, safe destinations and synthetic tests", async () => {
+  const db = await createDatabase();
+  const id = (n: number) => `ca191c71-2026-4000-8000-${String(n).padStart(12, "0")}`;
+  const signIn = (actor: string) => db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+  const rpc = async <T>(query: string, params: unknown[] = []) =>
+    (await db.query<{ value: T }>(`select ${query} as value`, params)).rows[0].value;
+  const write = (operation: string, target: number, version: number, request: number, fields = {}) =>
+    rpc<string>("public.orbi_campaign_write($1,$2,$3,$4,$5)",
+      [operation,id(target),version,id(request),JSON.stringify(fields)]);
+  const active = () => rpc<{ id: string; segment?: string; status?: string }[]>("public.orbi_active_campaigns()");
+  const content = { kind: "banner", title: "Campanha", body: "Experimente o espaço de trabalho",
+    cta: "Ver planos", destination: "/planos", segment: "ultra",
+    starts_at: "2000-01-01T00:00:00Z", ends_at: "2099-01-01T00:00:00Z" };
+  const denied = /insufficient_privilege|permission denied/i;
+  try {
+    await db.exec(`insert into orbi_private.admin_roles values('${userA}','campaigns'),('${userB}','privacy'); set role anon`);
+    await assert.rejects(active(), denied);
+    await db.exec("set role authenticated");
+    await signIn(userB);
+    await assert.rejects(write("create", 10, 0, 100, content), denied);
+    await signIn(userA);
+    await assert.rejects(rpc("public.orbi_privacy_read('queue')"), denied);
+    await assert.rejects(write("create", 10, 0, 100, { ...content, destination: "//outside.invalid" }), /check constraint/);
+    await assert.rejects(write("create", 10, 0, 100, { ...content, starts_at: "today" }), /invalid_parameter_value/);
+    assert.equal(await write("create", 10, 0, 100, content), "done");
+    assert.equal(await write("create", 10, 0, 100, content), "done");
+    assert.deepEqual(await active(), []);
+    assert.equal(await write("publish", 10, 0, 101), "done");
+    assert.equal(await write("save", 10, 1, 102, content), "state");
+    assert.equal(await write("pause", 10, 0, 103), "conflict");
+    await write("create", 11, 0, 104, { ...content, segment: "all", kind: "popup", starts_at: "2098-01-01T00:00:00Z" });
+    await write("publish", 11, 0, 105);
+    await write("create", 12, 0, 106, { ...content, segment: "all", kind: "popup", ends_at: "2001-01-01T00:00:00Z" });
+    assert.equal(await write("publish", 12, 0, 107), "state");
+    await write("create", 13, 0, 108, { ...content, kind: "newsletter" });
+    assert.equal(await write("publish", 13, 0, 109), "state");
+    assert.equal(await write("test", 13, 0, 110, { recipient: "somebody@example.invalid" }), "segment");
+    assert.equal(await write("test", 13, 0, 110, { recipient: "pro@orbi.invalid" }), "segment");
+    assert.equal(await write("test", 13, 0, 110, { recipient: "ultra@orbi.invalid" }), "done");
+    assert.equal(await write("test", 13, 0, 110, { recipient: "ultra@orbi.invalid" }), "done");
+    const newsletter = await rpc<{ tests: { recipient: string }[] }>("public.orbi_campaign_read($1)", [id(13)]);
+    assert.deepEqual(newsletter.tests.map(t => t.recipient), ["ultra@orbi.invalid"]);
+    await signIn(newUser);
+    assert.deepEqual(await active(), []);
+    assert.equal(await rpc("public.orbi_change_plan('ultra','monthly',0,$1)", [id(111)]), "changed");
+    const visible = await active();
+    assert.deepEqual(visible.map(c => c.id), [id(10)]);
+    assert.equal(visible[0].segment, undefined);
+    assert.equal(visible[0].status, undefined);
+    await assert.rejects(rpc("public.orbi_campaign_read($1)", [id(10)]), denied);
+    await signIn(userA);
+    assert.equal(await write("pause", 10, 1, 112), "done");
+    await signIn(newUser);
+    assert.deepEqual(await active(), []);
+  } finally {
+    await db.close();
+  }
+});
+
+test("privacy gates verified exports and retries atomic Orbi-only deletion after ownership transfer", async () => {
+  const db = await createDatabase();
+  const id = (n: number) => `da191c71-2026-4000-8000-${String(n).padStart(12, "0")}`;
+  const signIn = (actor: string) => db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+  const rpc = async <T>(query: string, params: unknown[] = []) =>
+    (await db.query<{ value: T }>(`select ${query} as value`, params)).rows[0].value;
+  const write = (op: string, target: number, version: number, action: number, fields = {}) =>
+    rpc<string>("public.orbi_privacy_write($1,$2,$3,$4,$5)", [op,id(target),version,id(action),JSON.stringify(fields)]);
+  const read = (request: number) => rpc<{ status: string; failure: string | null; note: string; subject: string | null }>(
+    "public.orbi_privacy_read('detail',$1)", [id(request)]);
+  const submit = (target: number, type: string) => rpc<string>("public.orbi_privacy_submit($1,$2)", [id(target),type]);
+  const extract = <T>(target: number, part = "core", file?: string) =>
+    rpc<T>("public.orbi_privacy_export($1,$2,0,$3)", [id(target),part,file ?? null]);
+  const team = (operation: string, target: number, fields = {}) => rpc(
+    "public.orbi_team_write($1,$2,$3)", [operation,id(target),JSON.stringify(fields)]);
+  const confirmed = { confirmed: true };
+  const denied = /insufficient_privilege|permission denied/i;
+  try {
+    await db.exec(`update auth.users set email = case id when '${userA}' then 'privacy@example.invalid'
+      when '${userB}' then 'subject@example.invalid' else 'other@example.invalid' end, email_confirmed_at = now();
+      insert into orbi_private.admin_roles values('${userA}','privacy'),('${newUser}','privacy');
+      set role anon`);
+    await assert.rejects(submit(10,"export"), denied);
+    await db.exec("set role authenticated");
+    await signIn(userB);
+    await rpc("public.orbi_change_plan('ultra','monthly',0,$1)", [id(100)]);
+    await db.query("insert into public.orbi_tasks(id,user_id,title) values($1,$2,'My task')", [id(50),userB]);
+    await team("create_project", 60, { name: "Projetos da equipa" });
+    await team("create_task", 60, { id: id(61), title: "Trabalho partilhado", member: userB });
+    await team("comment", 61, { id: id(62), body: "O meu comentário" });
+    await team("attach", 61, { id: id(63), filename: "orbi.txt", data: "T3JiaQ==" });
+    await team("invite", 60, { id: id(64), email: "other@example.invalid", role: "editor" });
+    assert.equal(await submit(10,"export"), id(10));
+    assert.equal(await submit(11,"export"), id(10));
+    assert.equal(await submit(20,"delete"), id(20));
+    assert.equal(await extract(10), null);
+    await assert.rejects(read(10), denied);
+    await assert.rejects(write("claim",10,0,110), denied);
+
+    await signIn(userA);
+    assert.equal(await write("claim",10,0,110), "done");
+    assert.equal(await write("prepare",10,1,111), "done");
+    assert.equal((await read(10)).status, "failed");
+    assert.equal((await read(10)).failure, "identity");
+    await signIn(newUser);
+    assert.equal(await write("claim",10,2,112), "claimed");
+    await assert.rejects(write("verify",10,2,112,confirmed), denied);
+    await rpc("public.orbi_change_plan('ultra','monthly',0,$1)", [id(101)]);
+    await team("accept",64);
+
+    await signIn(userA);
+    await write("verify",10,2,113,confirmed);
+    await write("prepare",10,3,114);
+    assert.equal(await write("complete",10,4,115), "state");
+    await write("complete",10,4,115,confirmed);
+    assert.equal((await read(10)).status, "completed");
+    assert.equal(await extract(10), null);
+    await signIn(userB);
+    const core = await extract<{ account: { email: string }; personal_tasks: { title: string }[] }>(10);
+    assert.equal(core.account.email, "subject@example.invalid");
+    assert.deepEqual(core.personal_tasks.map(t => t.title), ["My task"]);
+    assert.equal((await extract<{ title: string }[]>(10,"tasks"))[0].title, "Trabalho partilhado");
+    assert.equal((await extract<{ body: string }[]>(10,"comments"))[0].body, "O meu comentário");
+    assert.deepEqual(await extract(10,"file",id(63)), { filename: "orbi.txt", data: "T3JiaQ==" });
+    await db.exec(`reset role; update auth.users set email = 'changed@example.invalid' where id = '${userB}'; set role authenticated`);
+    assert.equal(await extract(10), null);
+    await db.exec(`reset role; update auth.users set email = 'subject@example.invalid' where id = '${userB}';
+      update orbi_private.privacy_requests set export_until = now() - interval '1 minute' where id = '${id(10)}';
+      set role authenticated`);
+    assert.equal(await extract(10), null);
+
+    await signIn(userA);
+    await write("claim",20,0,120);
+    await write("verify",20,1,121,confirmed);
+    await write("prepare",20,2,122);
+    assert.equal((await read(20)).failure, "disabled");
+    await db.exec("reset role; update orbi_private.privacy_settings set deletion_enabled = true; set role authenticated");
+    await write("prepare",20,3,123);
+    assert.equal((await read(20)).failure, "owned_projects");
+    await signIn(userB);
+    await team("transfer",60,{ id: id(65), member: newUser });
+    await signIn(newUser);
+    await team("accept",65);
+    await signIn(userA);
+    await write("prepare",20,4,124);
+    assert.equal((await read(20)).status, "running");
+    await db.exec(`reset role;
+      create function orbi_private.simulate_cleanup_failure() returns trigger language plpgsql as
+      $$begin raise foreign_key_violation; end;$$;
+      create trigger test_cleanup_failure before delete on orbi_private.team_attachments
+      for each row execute function orbi_private.simulate_cleanup_failure();
+      set role authenticated`);
+    await write("complete",20,5,125,confirmed);
+    assert.equal((await read(20)).failure,"retry");
+    await signIn(userB);
+    assert.equal((await db.query("select id from public.orbi_tasks where id=$1", [id(50)])).rows.length,1);
+    await db.exec("reset role; drop trigger test_cleanup_failure on orbi_private.team_attachments; set role authenticated");
+    await signIn(userA);
+    await write("prepare",20,6,126);
+    assert.equal(await write("complete",20,7,127,confirmed), "done");
+    assert.equal(await write("complete",20,7,127,confirmed), "done");
+    assert.equal((await read(20)).status,"completed");
+    assert.equal((await read(20)).subject,null);
+    await signIn(userB);
+    assert.deepEqual(await rpc("public.orbi_privacy_read('own')"), { closed: true, requests: [] });
+    await assert.rejects(rpc("public.orbi_enrol()"), denied);
+    await assert.rejects(rpc("public.orbi_change_plan('pro','monthly',0,$1)", [id(128)]), denied);
+    assert.equal((await db.query("select id from public.orbi_tasks where id=$1", [id(50)])).rows.length,0);
+    await signIn(newUser);
+    const remaining = await rpc<{ task: { title: string; assignee_id: string | null }; comments: unknown[]; attachments: unknown[] }>(
+      "public.orbi_team_read($1,$2)",[id(60),id(61)]);
+    assert.equal(remaining.task.title, "Trabalho partilhado");
+    assert.equal(remaining.task.assignee_id,null);
+    assert.deepEqual(remaining.comments,[]);
+    assert.deepEqual(remaining.attachments,[]);
+    await db.exec("reset role");
+    assert.equal((await db.query("select id from auth.users where id=$1", [userB])).rows.length,1);
+    assert.equal((await db.query("select 1 from orbi_private.billing_accounts where member_id=$1", [userB])).rows.length,0);
+  } finally {
+    await db.close();
+  }
+});

@@ -37,6 +37,7 @@ export default async function AccountPlan({
       <Header />
       <main id="conteudo" className="container checkout-page account-plan">
         <Link href="/app" className="back-link">← Voltar à minha Orbi</Link>
+        {user && <p><Link href="/conta/privacidade">Privacidade da conta</Link></p>}
         <div className="page-heading"><div>
           <h1>O meu plano</h1>
           <p>Escolha como quer usar o seu espaço. Todas as alterações são simuladas.</p>
