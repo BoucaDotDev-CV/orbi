@@ -8,14 +8,16 @@ const userB = "22222222-2222-4222-8222-222222222222";
 const newUser = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const project = "33333333-3333-4333-8333-333333333333";
 const taskId = "44444444-4444-4444-8444-444444444444";
-async function createDatabase() {
+const migrations = new URL("../supabase/migrations/", import.meta.url);
+const advancedMigration = "20261106143612_orbi_ultra_advanced.sql";
+async function createDatabase({ beforeAdvanced = false } = {}) {
   const db = new PGlite();
   try {
     await db.exec(
       `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;insert into auth.users values('${userA}'),('${userB}');`,
     );
-    const migrations = new URL("../supabase/migrations/", import.meta.url);
     for (const name of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+      if (beforeAdvanced && name === advancedMigration) break;
       if (name.endsWith("_orbi_account_plans.sql")) {
         for (const id of [userA, userB]) {
           await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);insert into public.orbi_tasks(user_id,title) values('${id}','Existing workspace');reset role;`);
@@ -516,6 +518,114 @@ test("Ultra collaboration enforces membership, plan changes and private download
     assert.equal(await read(key(10), key(20)), null);
     assert.equal(await download(key(30)), null);
     assert.deepEqual((await read<{ mentions: unknown[] }>()).mentions, []);
+  } finally {
+    await db.close();
+  }
+});
+
+test("Ultra dependencies and automations are project-scoped, atomic and safe to retry", async () => {
+  const db = await createDatabase({ beforeAdvanced: true });
+  const id = (n: number) => `ba454376-2026-4000-8000-${String(n).padStart(12, "0")}`;
+  const [shared, other, first, second, third, external, rule, blockedRule] =
+    [10, 11, 20, 21, 22, 23, 30, 31].map(id);
+  const signIn = (actor: string) => db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+  const changePlan = (plan: string, version: number, request: number) =>
+    db.query("select public.orbi_change_plan($1,'monthly',$2,$3)", [plan, version, id(request)]);
+  const write = (op: string, target: string, fields: object) =>
+    db.query("select public.orbi_team_write($1,$2,$3)", [op, target, JSON.stringify(fields)]);
+  const move = (target: string, status: string, revision: number) => write("update_task", target, { status, revision });
+  const depend = (task: string, prerequisite: string, revision: number, op = "add_dependency") =>
+    write(op, task, { related: prerequisite, revision });
+  const configure = (op: string, revision: number, fields: object) => write(op, shared, { revision, ...fields });
+  type Status = { id: string; status: string; revision: number };
+  type Board = { blocked_tasks: string[]; can_edit: boolean; automation_revision: number; tasks: Status[];
+    rules: { id: string; enabled: boolean }[]; runs: { target_id: string; outcome: string }[] };
+  type Detail = { task: Status; dependencies: Status[]; candidates: Status[] };
+  const read = async <T>(project: string, task?: string) => (await db.query<{ result: T }>(
+    "select public.orbi_team_read($1,$2) as result", [project, task ?? null])).rows[0].result;
+  const denied = /insufficient_privilege|permission denied/i;
+
+  try {
+    await db.exec(`update auth.users set email='editor@example.invalid', email_confirmed_at=now() where id='${userB}'; set role anon`);
+    await assert.rejects(write("create_rule", shared, {}), denied);
+    await db.exec("set role authenticated");
+    await signIn(userA);
+    await changePlan("ultra", 0, 1);
+    await write("create_project", shared, { name: "Equipa" });
+    await write("create_project", other, { name: "Outro projeto" });
+    for (const [task, title] of [[first, "Preparar"], [second, "Rever"], [third, "Publicar"]]) {
+      await write("create_task", shared, { id: task, title });
+    }
+    await write("create_task", other, { id: external, title: "Outra tarefa" });
+    await write("invite", shared, { id: id(14), role: "editor", email: "editor@example.invalid" });
+    await db.exec("reset role");
+    await db.exec(await readFile(new URL(advancedMigration, migrations), "utf8"));
+    await db.exec("set role authenticated");
+    assert.deepEqual(new Set((await read<Board>(shared)).tasks.map(t => t.id)), new Set([first, second, third]));
+
+    await assert.rejects(depend(first, first, 0), { code: "P0410" });
+    await assert.rejects(depend(first, external, 0), /invalid_parameter_value/);
+    await depend(second, first, 0);
+    await assert.rejects(depend(second, first, 0), /Task changed/);
+    await depend(second, first, 1);
+    await depend(third, second, 0);
+    await assert.rejects(depend(first, third, 0), { code: "P0410" });
+    await assert.rejects(move(second, "done", 1), { code: "P0411" });
+    assert.deepEqual(new Set((await read<Board>(shared)).blocked_tasks), new Set([second, third]));
+    assert.deepEqual((await read<Detail>(shared, second)).dependencies.map(t => t.id), [first]);
+
+    await configure("create_rule", 0, { id: rule, source: first, related: second });
+    await assert.rejects(configure("create_rule", 0, { id: rule, source: first, related: second }), { code: "P0414" });
+    await assert.rejects(configure("create_rule", 1, { id: id(33), source: first, related: second }), { code: "P0413" });
+    await assert.rejects(configure("create_rule", 1, { id: id(33), source: first, related: external }), /invalid_parameter_value/);
+    await configure("create_rule", 1, { id: blockedRule, source: first, related: third });
+
+    await signIn(newUser);
+    await changePlan("ultra", 0, 2);
+    assert.equal(await read(shared), null);
+    await assert.rejects(depend(second, first, 1), denied);
+    await assert.rejects(db.query("select * from orbi_private.team_automation_runs"), denied);
+
+    await signIn(userB);
+    await changePlan("ultra", 0, 3);
+    await write("accept", id(14), {});
+    await assert.rejects(configure("pause_rule", 2, { id: rule }), denied);
+    await move(first, "done", 0);
+    await assert.rejects(move(first, "done", 0), /Task changed/);
+    await move(first, "done", 1);
+    const board = await read<Board>(shared);
+    assert.deepEqual(board.blocked_tasks, [third]);
+    const started = board.tasks.find(t => t.id === second);
+    assert.equal(started?.status, "doing");
+    assert.equal(started?.revision, 2);
+    assert.deepEqual(board.runs.map(({ target_id, outcome }) => [target_id, outcome]),
+      [[third, "blocked"], [second, "started"]]);
+    await assert.rejects(move(second, "done", 1), /Task changed/);
+    await move(second, "done", 2);
+    await assert.rejects(move(first, "todo", 2), { code: "P0412" });
+    await depend(second, first, 3, "remove_dependency");
+    await move(first, "todo", 2);
+
+    await signIn(userA);
+    await configure("pause_rule", 2, { id: blockedRule });
+    await changePlan("pro", 1, 4);
+    await signIn(userB);
+    assert.equal((await read<Board>(shared)).can_edit, false);
+    assert.deepEqual((await read<Detail>(shared, second)).candidates, []);
+    await assert.rejects(move(first, "done", 3), denied);
+    await assert.rejects(depend(second, first, 4), denied);
+
+    await signIn(userA);
+    await changePlan("ultra", 2, 5);
+    assert.equal((await read<Board>(shared)).runs.length, 2);
+    await move(first, "done", 3);
+    const resumed = await read<Board>(shared);
+    assert.equal(resumed.rules.find(r => r.id === blockedRule)?.enabled, false);
+    assert.deepEqual(resumed.runs.map(r => r.outcome), ["unchanged", "blocked", "started"]);
+    await configure("resume_rule", 3, { id: blockedRule });
+    await configure("remove_rule", 4, { id: blockedRule });
+    await assert.rejects(configure("resume_rule", 4, { id: blockedRule }), { code: "P0414" });
+    assert.equal((await read<Board>(shared)).runs.length, 3);
   } finally {
     await db.close();
   }

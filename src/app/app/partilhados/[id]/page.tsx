@@ -6,6 +6,7 @@ import { readTeam, teamProjectSchema, teamRoleNames } from "@/lib/team";
 import { statusLabels } from "@/lib/tasks";
 import { MemberField, RolesField, TeamAction, TeamFeedback, TeamFields, TeamMembers, teamDate, teamRoot } from "../ui";
 import { TeamForm } from "../form";
+import { TeamAutomations } from "../automations";
 
 export default async function SharedProject({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ estado?: string; pagina?: string }>;
@@ -20,6 +21,7 @@ export default async function SharedProject({ params, searchParams }: {
   const hasMore = Object.keys(statusLabels).some(status =>
     data.tasks.filter(task => task.status === status).length > page * boardPageSize);
   const names = new Map(data.members.map(member => [member.id, member.name]));
+  const blocked = new Set(data.blocked_tasks);
 
   return <>
     <div className="team-heading">
@@ -51,6 +53,7 @@ export default async function SharedProject({ params, searchParams }: {
                 <Link href={`${teamRoot}/${id}/${task.id}`} prefetch={false}>{task.title}</Link>
                 <small>{task.assignee_id ? names.get(task.assignee_id) ?? "Sem responsável" : "Sem responsável"}
                   {task.due_date && ` · ${task.due_date}`}</small>
+                {blocked.has(task.id) && <small>Pré-requisitos por concluir</small>}
                 {data.can_edit && <TeamAction actor={actor} operation="move" target={task.id} project={id}
                   task={task.id} label="Mover">
                   <input type="hidden" name="pagina" value={page} />
@@ -83,6 +86,7 @@ export default async function SharedProject({ params, searchParams }: {
         </table>
       </div>
     </section>
+    <TeamAutomations actor={actor} data={data} />
     <TeamMembers actor={actor} project={id} ownerUltra={data.owner_ultra} owner={owner} members={data.members} />
     {owner && <section className="panel team-panel">
       <h2>Convites enviados</h2>

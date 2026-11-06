@@ -54,7 +54,7 @@ const pages: Record<string, { title: string; sections: [string, string][] }> = {
       ],
       [
         "Funcionalidades disponíveis",
-        "Pode gerir tarefas, prazos, categorias, projetos, checklists e recorrências. A colaboração entre contas, anexos, notificações e automatizações de grupo não estão disponíveis. Guarde cópias dos dados importantes.",
+        "As funcionalidades variam consoante o plano. Nos projetos partilhados do Ultra, os participantes autorizados podem colaborar com tarefas, comentários, menções, anexos privados, dependências e automatizações de grupo. Guarde cópias dos dados importantes.",
       ],
       [
         "Disponibilidade",

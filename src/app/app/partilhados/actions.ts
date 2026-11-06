@@ -13,7 +13,9 @@ const revision = z.string().regex(/^\d{1,10}$/).transform(Number).pipe(z.number(
 const operations = z.enum([
   "create_project", "invite", "accept", "revoke_invite", "change_role", "remove_member", "leave",
   "transfer", "create_task", "update_task", "move", "comment", "attach",
+  "add_dependency", "remove_dependency", "create_rule", "pause_rule", "resume_rule", "remove_rule",
 ]);
+const ruleOperations = new Set(["create_rule", "pause_rule", "resume_rule", "remove_rule"]);
 
 async function execute(form: FormData) {
   const header = z.object({
@@ -49,6 +51,19 @@ async function execute(form: FormData) {
       fields.revision = revision.parse(form.get("revision"));
       fields.status = teamStatus.parse(form.get("status"));
     }
+    if (operation === "add_dependency" || operation === "remove_dependency") {
+      fields.revision = revision.parse(form.get("revision"));
+      fields.related = uuid.parse(form.get("related"));
+    }
+    if (ruleOperations.has(operation)) {
+      fields.revision = revision.parse(form.get("revision"));
+      fields.id = uuid.parse(form.get("request"));
+    }
+    if (operation === "create_rule") {
+      fields.source = uuid.parse(form.get("source"));
+      fields.related = uuid.parse(form.get("related"));
+      if (fields.source === fields.related) return { destination, error: "mesma_tarefa" } as const;
+    }
     if (operation === "update_task") {
       fields.notes = z.string().trim().max(3000).parse(form.get("notes"));
       fields.priority = teamPriority.parse(form.get("priority"));
@@ -72,6 +87,8 @@ async function execute(form: FormData) {
     const errors: Record<string, string> = {
       "42501": "acesso", "23505": "existente", "54000": "limite", "40001": "conflito",
       "22023": "invalido", "22P02": "invalido", "23502": "invalido", "23514": "invalido",
+      "P0410": "ciclo", "P0411": "dependencias", "P0412": "dependentes", "P0413": "regra_existente",
+      "P0414": "regras_alteradas",
     };
     return { destination, error: errors[error.code] ?? "indisponivel" };
   }

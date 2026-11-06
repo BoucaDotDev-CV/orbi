@@ -110,15 +110,14 @@ export function Pricing() {
                   "Anexos nas tarefas",
                   "Quadros Kanban partilhados",
                   "Relatórios de progresso do grupo",
+                  "Dependências entre tarefas",
+                  "Automatizações por conclusão com histórico",
                 ].map((x) => (
                   <p key={x}>
                     <Icon name="check" size={16} />
                     {x}
                   </p>
                 ))}
-                <span className="muted">
-                  Automatizações e dependências estão previstas para uma fase posterior.
-                </span>
               </div>
             )}
           </article>
