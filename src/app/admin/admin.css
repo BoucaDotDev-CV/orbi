@@ -1,0 +1,148 @@
+.admin-shell {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+.admin-header,
+.admin-navigation,
+.admin-inline,
+.admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.admin-header {
+  min-height: 72px;
+  padding-block: 12px;
+}
+.admin-header p {
+  margin: 0;
+}
+.admin-header-actions {
+  margin-inline-start: auto;
+}
+.admin-navigation {
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+  gap: 10px 24px;
+}
+.admin-shell a:not(.btn, .brand) {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-main {
+  padding-block: 32px 60px;
+}
+.admin-heading {
+  margin-bottom: 24px;
+}
+.admin-heading h1 {
+  margin: 4px 0 12px;
+  font-size: clamp(32px, 6vw, 56px);
+}
+.admin-heading p:not(.eyebrow) {
+  color: var(--muted);
+}
+.admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 14px;
+  margin-block: 18px;
+}
+.admin-panel {
+  padding: clamp(16px, 3vw, 24px);
+  margin-block: 16px;
+}
+.admin-cards > .admin-panel {
+  margin: 0;
+}
+.admin-panel h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.admin-card > p {
+  margin: 0 0 6px;
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 30px;
+  font-weight: 650;
+}
+.admin-filters {
+  padding-block: 12px;
+  align-items: end;
+}
+.admin-inline label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.admin-inline input:not([type="hidden"]),
+.admin-inline select {
+  min-width: 0;
+  min-height: 40px;
+  max-width: min(100%, 270px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 10px;
+  font: inherit;
+}
+.admin-pagination {
+  margin-block: 14px;
+}
+.admin-table {
+  overflow-x: auto;
+  margin-block: 14px;
+}
+.admin-table table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: start;
+}
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.admin-table tbody tr:last-child :is(td, th) {
+  border-bottom: 0;
+}
+.admin-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 14px;
+}
+.admin-metadata dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+.admin-metadata dt,
+.admin-list time {
+  color: var(--muted);
+}
+.admin-list {
+  list-style: none;
+  padding: 0;
+}
+.admin-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-document {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.admin-document summary {
+  cursor: pointer;
+}
+.admin-reference {
+  overflow-wrap: anywhere;
+}

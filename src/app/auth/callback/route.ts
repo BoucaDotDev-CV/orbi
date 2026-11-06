@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, enrolAccount } from "@/lib/supabase/server";
 import { getAppOrigin } from "@/lib/app-url";
 import { pendingPlanCookie, pendingPlanPath } from "@/lib/plans";
 export async function GET(request: NextRequest) {
@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     if (client) {
       const { error } = await client.auth.exchangeCodeForSession(code);
       if (!error) {
+        if (next !== "/conta/password") await enrolAccount(client);
         const response = NextResponse.redirect(new URL(next, getAppOrigin()));
         if (next !== "/conta/password") response.cookies.set(pendingPlanCookie, "", { path: "/auth", maxAge: 0 });
         return response;
