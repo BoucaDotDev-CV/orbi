@@ -1,5 +1,6 @@
 "use client";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -152,6 +153,11 @@ export function Dashboard({
   const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
   const [categoryBusy, setCategoryBusy] = useState(false);
   const createCategoryButton = useRef<HTMLButtonElement>(null);
+  const categoryDeleted = useRef(false);
+  const getCategoryReturnFocus = useCallback(
+    () => categoryDeleted.current ? createCategoryButton.current : null,
+    [],
+  );
   const [creating, setCreating] = useState<"project" | "category" | null>(null);
   const [newName, setNewName] = useState("");
   const [notice, setNotice] = useState("");
@@ -334,8 +340,8 @@ export function Dashboard({
       if (!saved) return;
       if (!cloud) notify("Categoria eliminada.");
       if (category === name) setCategory("all");
+      categoryDeleted.current = true;
       setDeletingCategory(null);
-      requestAnimationFrame(() => createCategoryButton.current?.focus());
     } finally {
       setCategoryBusy(false);
     }
@@ -839,7 +845,11 @@ export function Dashboard({
                           aria-label={`Eliminar categoria ${name}`}
                           aria-describedby={`category-usage-${index}`}
                           disabled={busy || categoryBusy || count > 0 || (cloud && !!initial.error)}
-                          onClick={() => { setError(""); setDeletingCategory(name); }}
+                          onClick={() => {
+                            categoryDeleted.current = false;
+                            setError("");
+                            setDeletingCategory(name);
+                          }}
                         >
                           <Icon name="trash" size={18} />
                         </button>
@@ -1218,7 +1228,7 @@ export function Dashboard({
         </Modal>
       )}
       {deletingCategory && (
-        <Modal title="Eliminar esta categoria?" onClose={() => setDeletingCategory(null)}>
+        <Modal title="Eliminar esta categoria?" onClose={() => setDeletingCategory(null)} getReturnFocus={getCategoryReturnFocus}>
           {error && <p className="error-message" role="alert">{error}</p>}
           <p>«{deletingCategory}» será eliminada. Esta ação não pode ser desfeita.</p>
           {!error && tasks.some((task) => task.category === deletingCategory) && (

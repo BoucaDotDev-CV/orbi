@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Footer, Header } from "@/components/site-shell";
+import { invoiceLabels, lisbonTime, loadMyBilling } from "@/lib/billing";
 import { checkoutPath, euro, periodNames, planNames, planPrice, type PlanSelection } from "@/lib/plans";
 import { loadPlanHistory, loadSubscription } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/server";
@@ -27,9 +28,9 @@ export default async function AccountPlan({
   const user = client ? (await client.auth.getUser()).data.user : null;
   if (client && !user) redirect("/entrar");
   const { estado } = await searchParams;
-  const [subscription, history] = client && user
-    ? await Promise.all([loadSubscription(client, user.id), loadPlanHistory(client, user.id)])
-    : [null, null];
+  const [subscription, history, billing] = client && user
+    ? await Promise.all([loadSubscription(client, user.id), loadPlanHistory(client, user.id), loadMyBilling(client)])
+    : [null, null, null];
 
   return (
     <>
@@ -55,6 +56,8 @@ export default async function AccountPlan({
               <p>{subscription.plan === "basic"
                 ? "As tarefas que editar ficam neste navegador."
                 : "A edição e a sincronização estão disponíveis na sua conta."}</p>
+              {billing?.next_at && <p>Próxima renovação simulada: {lisbonTime.format(new Date(billing.next_at))}</p>}
+              {billing && billing.credit_cents > 0 && <p>Crédito simulado: {euro(billing.credit_cents)}</p>}
               {subscription.plan === "basic" && <Link href="/conta/arquivo">Consultar o arquivo da conta</Link>}
             </section>
             <section className="panel account-plan-panel" aria-labelledby="change-plan">
@@ -73,6 +76,20 @@ export default async function AccountPlan({
                   );
                 })}
               </ul>
+            </section>
+            <section className="panel account-plan-panel" aria-labelledby="plan-billing">
+              <h2 id="plan-billing">Documentos de demonstração</h2>
+              <p>Simulação · sem cobrança.</p>
+              {!billing ? <p>Os documentos estão temporariamente indisponíveis.</p>
+                : !billing.invoices.length ? <p>Ainda não tem documentos de demonstração.</p>
+                : <ul className="account-plan-list">{billing.invoices.map((invoice) => (
+                  <li key={invoice.id}>
+                    <span><strong>{planNames[invoice.plan]} · {periodNames[invoice.period]}</strong><br />
+                      {date.format(new Date(invoice.issued_at))} · {invoiceLabels[invoice.status]} · {euro(invoice.amount_cents - invoice.credit_cents)}<br />
+                      <small>DEMO-{invoice.id}</small>
+                    </span>
+                  </li>
+                ))}</ul>}
             </section>
             <section className="panel account-plan-panel" aria-labelledby="plan-history">
               <h2 id="plan-history">Últimas alterações</h2>

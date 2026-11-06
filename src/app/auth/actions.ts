@@ -4,7 +4,7 @@ import { getAppOrigin } from "@/lib/app-url";
 import { cookies } from "next/headers";
 import { checkoutPath, pendingPlanCookie, planQuery, parsePlanSelection } from "@/lib/plans";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, enrolAccount } from "@/lib/supabase/server";
 import {
   authPaths,
   type AuthMode,
@@ -78,6 +78,7 @@ export async function authenticate(
     });
     if (error) showFeedback("update");
   }
+  if (mode === "login" || mode === "register") await enrolAccount(client);
   redirect(selection ? checkoutPath(selection) : "/app");
 }
 export async function signOut() {

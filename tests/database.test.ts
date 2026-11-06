@@ -12,7 +12,7 @@ async function createDatabase() {
   const db = new PGlite();
   try {
     await db.exec(
-      `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;insert into auth.users values('${userA}'),('${userB}');`,
+      `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;insert into auth.users values('${userA}'),('${userB}');`,
     );
     const migrations = new URL("../supabase/migrations/", import.meta.url);
     for (const name of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
@@ -294,6 +294,122 @@ test("plan transitions preserve the archive and enforce workspace permissions", 
     assert.equal(await plan(pro, 0, project), "changed");
     assert.deepEqual((await subscription()).rows, [{ plan: "pro", courtesy: false, amount_cents: 4788, version: 1 }]);
     await db.query("insert into public.orbi_tasks(user_id,title) values($1,'Synced')", [newUser]);
+  } finally {
+    await db.close();
+  }
+});
+
+test("administration roles are enforced by RPC and expose only enrolled accounts", async () => {
+  const db = await createDatabase();
+  const read = async (section: string, filters = {}) =>
+    (await db.query<{ result: unknown }>("select public.orbi_admin_read($1,$2) as result",
+      [section, JSON.stringify(filters)])).rows[0].result;
+  try {
+    await db.exec(`update auth.users set email='orbi@example.invalid',email_confirmed_at=now() where id='${userA}';
+      insert into orbi_private.admin_roles values ('${userB}', 'support');
+      set role anon;`);
+    await assert.rejects(read("roles"), /permission denied/);
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${userA}',false);`);
+    assert.deepEqual(await read("roles"), []);
+    await assert.rejects(read("users"), /insufficient_privilege|permission denied/i);
+    await assert.rejects(db.query("select * from orbi_private.admin_accounts"), /permission denied/);
+    await assert.rejects(db.query("select public.orbi_admin_action('probe',null,null,null,$1)", [project]), /insufficient_privilege|permission denied/i);
+    await db.exec(`select set_config('request.jwt.claim.sub','${userB}',false);`);
+    assert.deepEqual(await read("roles"), ["support"]);
+    const list = await read("users", { q: "ORBI@example.invalid", confirmed: "true" }) as { id: string; email: string }[];
+    assert.deepEqual(list.map(({ id, email }) => ({ id, email })), [{ id: userA, email: "orbi@example.invalid" }]);
+    assert.equal(await read("user", { id: newUser }), null);
+    await assert.rejects(read("subscriptions"), /insufficient_privilege|permission denied/i);
+    await assert.rejects(read("audit"), /insufficient_privilege|permission denied/i);
+    await db.exec(`select set_config('request.jwt.claim.sub','${newUser}',false); select public.orbi_enrol();`);
+    await db.exec(`select set_config('request.jwt.claim.sub','${userB}',false);`);
+    const enrolled = await read("user", { id: newUser }) as { account: { plan: string }; quota: object };
+    assert.equal(enrolled.account.plan, "basic");
+    assert.deepEqual(enrolled.quota, { tasks: 0, projects: 0, categories: 0 });
+  } finally {
+    await db.close();
+  }
+});
+
+test("simulated documents reconcile plan changes, renewals, retries, refunds and admin audit", async () => {
+  const db = await createDatabase();
+  type Result = { result: string; id: string | null; reference: string };
+  const key = (n: number) => `6d62798e-2026-4000-8000-${String(n).padStart(12, "0")}`;
+  const action = async (operation: string, n: number, subject?: string, invoice?: string, input?: string) =>
+    (await db.query<{ result: Result }>("select public.orbi_admin_action($1,$2,$3,$4,$5) as result",
+      [operation, subject ?? null, invoice ?? null, input ?? null, key(n)])).rows[0].result;
+  const read = async <T>(section: string, filters = {}) =>
+    (await db.query<{ result: T }>("select public.orbi_admin_read($1,$2) as result",
+      [section, JSON.stringify(filters)])).rows[0].result;
+  const current = async () => (await db.query<{ result: { invoices: { id: string; credit_cents: number; amount_cents: number }[] } }>(
+    "select public.orbi_my_billing() as result")).rows[0].result;
+  try {
+    const dates = (await db.query<{ feb: string; mar: string; annual: string }>(
+      "select orbi_private.cycle_date('2027-01-31 12:00Z','monthly',1)::text as feb, orbi_private.cycle_date('2027-01-31 12:00Z','monthly',2)::text as mar, orbi_private.cycle_date('2028-02-29 12:00Z','annual',1)::text as annual",
+    )).rows[0];
+    assert.match(dates.feb, /^2027-02-28 12:00/);
+    assert.match(dates.mar, /^2027-03-31 12:00/);
+    assert.match(dates.annual, /^2029-02-28 12:00/);
+    await db.exec(`insert into orbi_private.admin_roles values ('${userA}','owner');
+      set role authenticated; select set_config('request.jwt.claim.sub','${userB}',false);`);
+    await db.query("select public.orbi_change_plan('pro','monthly',0,$1)", [key(1)]);
+    assert.equal((await current()).invoices[0].amount_cents, 500);
+    // Fix the billing clock halfway through the first cycle without changing the UI clock.
+    await db.exec(`reset role; update orbi_private.invoices set period_start=now()-interval '15 days',
+      period_end=now()+interval '15 days' where account_id='${userB}'; set role authenticated;`);
+    const quote = (await db.query<{ result: object }>(
+      "select public.orbi_my_billing('ultra','monthly') as result")).rows[0].result;
+    assert.deepEqual(quote, { credit_added: 250, credit_used: 250, charge: 750, balance: 0 });
+    await db.query("select public.orbi_change_plan('ultra','monthly',1,$1)", [key(2)]);
+    await db.query("select public.orbi_change_plan('ultra','monthly',1,$1)", [key(2)]);
+    assert.deepEqual((await current()).invoices.map((invoice) => [invoice.amount_cents, invoice.credit_cents]),
+      [[1000, 250], [500, 0]]);
+
+    await db.exec(`select set_config('request.jwt.claim.sub','${userA}',false);`);
+    assert.equal((await current()).invoices.length, 0);
+    const created = await action("create", 3);
+    assert.equal(created.id, key(3));
+    assert.deepEqual(await action("create", 3), created);
+    assert.equal((await action("decline", 4, key(3))).result, "done");
+    assert.equal((await action("advance", 5, key(3))).result, "rejected");
+    type Detail = { account: { state: string; synthetic: boolean }; invoices: {
+      id: string; status: string; refundable: number; movements: { kind: string; amount_cents: number }[];
+    }[] };
+    const details = () => read<Detail>("subscription", { id: key(3) });
+    let demo = await details();
+    assert.equal(demo.account.state, "overdue");
+    const invoice = demo.invoices.find((i) => i.status === "open");
+    assert.ok(invoice);
+    assert.deepEqual(invoice.movements.map(({ kind, amount_cents }) => ({ kind, amount_cents })),
+      [{ kind: "failure", amount_cents: 500 }]);
+    assert.equal((await action("retry", 6, key(3), invoice.id)).result, "done");
+    assert.equal((await action("refund", 7, key(3), invoice.id, "200")).result, "done");
+    assert.equal((await action("refund", 8, key(3), invoice.id, "301")).result, "rejected");
+    assert.equal((await action("refund", 9, userB, invoice.id, "100")).result, "rejected");
+    assert.equal((await action("probe", 10)).result, "done");
+    demo = await details();
+    assert.equal(demo.account.state, "active");
+    assert.equal(demo.invoices.find((i) => i.id === invoice.id)?.refundable, 300);
+    const audit = await read<{ request_id: string; reason: string }[]>("audit", { reference: key(8) });
+    assert.deepEqual(audit.map(({ request_id, reason }) => [request_id, reason]), [[key(8), "refund_limit"]]);
+    assert.equal((await read<unknown[]>("operations")).length, 1);
+    assert.equal((await read<unknown[]>("subscriptions", { cohort: "sandbox" })).length, 1);
+    const metrics = await read<{ mrr: number; billed: number; received: number; failures: number }>("overview");
+    assert.deepEqual([metrics.mrr, metrics.billed, metrics.received, metrics.failures], [1000, 1250, 1250, 0]);
+    const testMetrics = await read<{ mrr: number; failures: number }>("overview", { cohort: "sandbox" });
+    assert.equal(testMetrics.mrr, 500);
+    assert.equal(testMetrics.failures, 1);
+    assert.equal((await action("change", 11, key(3), undefined, "basic/free")).result, "done");
+    const downgrade = await read<{ changes: { previous_plan: string; plan: string }[]; account: { credit_cents: number; next_at: null } }>("subscription", { id: key(3) });
+    assert.deepEqual(downgrade.changes.map(({ previous_plan, plan }) => [previous_plan, plan]), [["pro", "basic"]]);
+    assert.deepEqual([downgrade.account.credit_cents, downgrade.account.next_at], [300, null]);
+
+    await db.exec(`reset role; update orbi_private.billing_accounts
+      set anchor_at=clock_timestamp()-interval '2 months', next_at=clock_timestamp()-interval '1 month'
+      where id='${userB}'; set role authenticated;`);
+    assert.equal((await action("renew_due", 12)).result, "done");
+    assert.deepEqual(await action("renew_due", 12), { result: "done", id: null, reference: key(12) });
+    assert.equal((await read<Detail>("subscription", { id: userB })).invoices.length, 3);
   } finally {
     await db.close();
   }

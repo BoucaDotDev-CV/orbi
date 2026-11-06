@@ -2,18 +2,20 @@ import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { changePlan } from "@/app/conta/plan-actions";
 import { euro, periodNames, planNames, planPrice, planQuery, type PlanSelection } from "@/lib/plans";
+import type { BillingEstimate } from "@/lib/billing";
 import type { Subscription } from "@/lib/subscriptions";
 import { AuthSubmit } from "./auth-submit";
 import { Icon } from "./icon";
 
 export function Checkout({
-  selection, subscription, accountEmail, accountId, configured, feedback,
+  selection, subscription, accountEmail, accountId, configured, feedback, estimate,
 }: {
   selection: PlanSelection;
   subscription: Subscription | null;
   accountEmail: string | null;
   accountId: string | null;
   configured: boolean;
+  estimate: BillingEstimate | null;
   feedback: string | string[] | undefined;
 }) {
   const title = planNames[selection.plan];
@@ -76,6 +78,13 @@ export function Checkout({
             <span>Preço de referência</span>
             <span>{euro(price)}</span>
           </div>
+          {estimate && !active && <>
+            {estimate.credit_added > 0 && <div className="summary-line"><span>Crédito proporcional estimado</span><span>{euro(estimate.credit_added)}</span></div>}
+            {estimate.credit_used > 0 && <div className="summary-line"><span>Crédito aplicado</span><span>−{euro(estimate.credit_used)}</span></div>}
+            <div className="summary-line"><span>Total simulado estimado</span><strong>{euro(estimate.charge)}</strong></div>
+            {estimate.balance > 0 && <div className="summary-line"><span>Saldo de crédito estimado</span><span>{euro(estimate.balance)}</span></div>}
+            <p className="muted">O valor é recalculado no momento da confirmação.</p>
+          </>}
           <div className="summary-total">
             <span>Cobrança real</span>
             <strong>{euro(0)}</strong>

@@ -80,7 +80,7 @@ O script de desenvolvimento aceita os argumentos habituais de Next e os argument
 
 ## Limites deliberados
 
-- A escolha de plano controla as funcionalidades da conta e é demonstrativa. Os preços são de referência. Documentos, renovações, movimentos financeiros e páginas administrativas pertencem às fases seguintes.
+- A escolha de plano controla as funcionalidades da conta e é demonstrativa. Os preços são de referência. Os documentos, as renovações e os movimentos do painel são simulados.
 - A colaboração Ultra, anexos, comentários, menções, lembretes/notificações, automatizações, dependências e backups agendados não estão implementados. O Kanban existente organiza as tarefas pessoais.
 - Até 500 tarefas, 50 projetos e 40 categorias personalizadas por conta/cópia local. Exporte/remova tarefas antigas antes de atingir o limite. Recorrências precisam de espaço para a próxima ocorrência.
 - Não existe eliminação integral de conta na UI. Os textos legais assinalam o estado de protótipo e precisam da identificação/contacto do operador e revisão antes de uma disponibilização pública.
@@ -100,3 +100,29 @@ public/fonts/             Fontes locais e licenças SIL OFL
 ```
 
 Não é incluído o ficheiro Illustrator original no repositório. As fontes são distribuídas sob SIL Open Font License; consulte as licenças em `public/fonts/`.
+
+## Painel administrativo e faturação simulada
+
+Aplique `supabase/migrations/20261106105026_orbi_operations_billing.sql` no Supabase self-hosted depois da migração de planos e antes de publicar a app. A migração cria o painel privado, preserva os planos e não inventa documentos para as mudanças anteriores.
+
+1. No SQL Editor, atribua a função `owner` ao UUID da conta Orbi que irá administrar o painel. Use o UUID verificado na lista de utilizadores do Auth.
+
+   ```sql
+   insert into orbi_private.admin_roles (account_id, role)
+   values ('<UUID da conta Orbi>'::uuid, 'owner')
+   on conflict do nothing;
+   ```
+
+2. Entre com essa conta e abra `/admin`. Pode atribuir `support`, `operations`, `billing` e `auditor` separadamente. A base de dados verifica as funções em cada consulta e ação administrativa. O diretório inclui contas que já tinham um plano ou que entram na Orbi, mesmo quando o Auth serve outras aplicações.
+3. Em **Subscrições → Contas de teste**, crie uma conta sintética para avançar o relógio, simular uma falha, repetir o pagamento ou registar um reembolso. O cenário é auditado e fica separado das contas Orbi. Os montantes e os documentos `DEMO-` são demonstrativos.
+4. **Processar renovações vencidas** avança um ciclo por conta elegível, em lotes de até 100. Se a instância já tiver `pg_cron` configurado, pode agendar a mesma função, através de uma sessão proprietária da base de dados.
+
+   ```sql
+   select cron.schedule(
+     'orbi-renewal-simulator',
+     '*/15 * * * *',
+     $job$select orbi_private.renew_due()$job$
+   );
+   ```
+
+Defina opcionalmente `ORBI_RELEASE_SHA` e `ORBI_COOLIFY_URL` no ambiente do servidor para identificar a versão e disponibilizar o acesso ao Coolify em **Operações**. A saúde da aplicação, a validação da sessão e a resposta da Data API são sinais separados. A entrega SMTP aparece como «Sem dados» enquanto não houver uma fonte de telemetria.

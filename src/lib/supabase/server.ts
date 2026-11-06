@@ -23,3 +23,9 @@ export async function createClient() {
     },
   });
 }
+
+export async function enrolAccount(client: NonNullable<Awaited<ReturnType<typeof createClient>>>) {
+  // Membership is best effort during the rollout. Auth remains available
+  // while the separate operations migration is being installed.
+  await client.rpc("orbi_enrol").abortSignal(AbortSignal.timeout(2500));
+}
